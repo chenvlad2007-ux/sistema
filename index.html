@@ -707,6 +707,7 @@ button,input,select,textarea{font-family:"Manrope",system-ui,sans-serif}
 .plgoal{font-family:"Unbounded",system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.25;color:var(--gold);margin:0 0 10px}
 #lgon-wrap[hidden]{display:none}
 #lgoff{padding:6px 0}#lgoff[hidden]{display:none}
+.dot.fu{border:1.5px dashed var(--edge);background:none;opacity:.55}
 </style>
 <div id="chm" role="dialog" aria-modal="true" aria-label="Конструктор персонажа"><div class="win"><h3>Конструктор персонажа</h3>
  <div class="chgrid"><div class="c3d"><canvas id="c3dm" aria-label="Предпросмотр персонажа"></canvas><p class="c3msg" id="c3mmsg"></p></div><div class="chopt" id="chopt"></div></div>
@@ -823,12 +824,13 @@ function drawGoalLine(){const el=$("goalln");if(!el)return;const goal=(S.mentorA
  let p=0;const steps=S.plan?.steps;if(steps?.length)p=steps.filter(s=>s.done).length/steps.length;else if(st){const need=Math.max(1,S.daily.items.filter(i=>!i.extra).length),H=S.hist||{};let cl=0,tot=0;for(let d=st;d<=k&&tot<400;d=dayShift(d,1)){tot++;if(H[d]&&(H[d].d||[]).length>=need)cl++}p=tot?cl/tot:0}
  el.innerHTML=`<span class="gtx">Цель: <b>${esc(goal)}</b> · день ${Math.min(n,999)} из 90</span><span class="gbar"><i style="width:${Math.round(p*100)}%"></i></span>`;el.dataset.go="plan";el.setAttribute("aria-label","Цель: "+goal+", день "+n+" из 90, прогресс "+Math.round(p*100)+"%. Открыть план")}
 function dotsHTML(it){if(it.extra)return "";const k=today(),H=S.hist||{},head=true;let s="",lab=[];
- for(let j=6;j>=0;j--){const d=dayShift(k,-j),done=(H[d]&&(H[d].d||[]).includes(it.n))||(j===0&&it.c>=it.t),off=!done&&offOn(it,d);lab.push(done?"да":off?"отдых":"нет");
-  s+=`<span class="dcell">${head?`<b class="dl${j===0?" t":""}">${DOW2[new Date(d+"T12:00").getDay()]}</b>`:""}<i class="dot${done?" y":off?" off":""}${j===0?" t":""}"></i></span>`}
- return `<span class="dots${head?" hd":""}" role="button" tabindex="0" data-dots="${esc(it.n)}" aria-label="Последние 7 дней: ${lab.join(", ")}. Нажми для подробностей">${s}</span>`}
-function dotsStat(n){const it=S.daily.items.find(i=>i.n===n);if(!it)return null;const k=today(),H=S.hist||{};let dn=0,off=0;for(let j=6;j>=0;j--){const d=dayShift(k,-j),done=(H[d]&&(H[d].d||[]).includes(n))||(j===0&&it.c>=it.t);if(done)dn++;else if(offOn(it,d))off++}return {dn,tot:7-off}}
+ const dw=(new Date().getDay()+6)%7,WK=["пн","вт","ср","чт","пт","сб","вс"];
+ for(let j=0;j<7;j++){const d=dayShift(k,j-dw),fu=j>dw,now=j===dw,done=!fu&&((H[d]&&(H[d].d||[]).includes(it.n))||(now&&it.c>=it.t)),off=!fu&&!done&&offOn(it,d);lab.push(WK[j]+" "+(fu?"впереди":done?"да":off?"отдых":now?"сегодня":"нет"));
+  s+=`<span class="dcell">${head?`<b class="dl${now?" t":""}">${WK[j]}</b>`:""}<i class="dot${fu?" fu":done?" y":off?" off":""}${now?" t":""}"></i></span>`}
+ return `<span class="dots${head?" hd":""}" role="button" tabindex="0" data-dots="${esc(it.n)}" aria-label="Эта неделя: ${lab.join(", ")}. Нажми для подробностей">${s}</span>`}
+function dotsStat(n){const it=S.daily.items.find(i=>i.n===n);if(!it)return null;const k=today(),H=S.hist||{},dw=(new Date().getDay()+6)%7;let dn=0,off=0;for(let j=0;j<=dw;j++){const d=dayShift(k,j-dw),done=(H[d]&&(H[d].d||[]).includes(n))||(j===dw&&it.c>=it.t);if(done)dn++;else if(offOn(it,d))off++}return {dn,tot:dw+1-off}}
 function dotsTip(el){document.getElementById("dtip")?.remove();const n=el.dataset.dots,st=dotsStat(n);if(!st)return;const t=document.createElement("div");t.id="dtip";t.setAttribute("role","tooltip");
- t.innerHTML=`<b>${esc(n)}: ${st.dn} из ${st.tot} ${(()=>{const a=st.tot%10,b=st.tot%100;return a===1&&b!==11?"дня":"дней"})()}</b><div class="dleg"><span><i class="dot y"></i> сделано</span><span><i class="dot"></i> пропуск</span><span><i class="dot off"></i> отдых</span></div>`;
+ t.innerHTML=`<b>${esc(n)}: ${st.dn} из ${st.tot} ${(()=>{const a=st.tot%10,b=st.tot%100;return a===1&&b!==11?"дня":"дней"})()} на этой неделе</b><div class="dleg"><span><i class="dot y"></i> сделано</span><span><i class="dot"></i> пропуск</span><span><i class="dot off"></i> отдых</span><span><i class="dot fu"></i> впереди</span></div>`;
  document.body.append(t);const r=el.getBoundingClientRect(),w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+8+scrollY)+"px"}
 document.addEventListener("click",e=>{const d=e.target.closest("[data-dots]");if(d){dotsTip(d);return}if(!e.target.closest("#dtip"))document.getElementById("dtip")?.remove()});
 document.addEventListener("keydown",e=>{const d=e.target.closest&&e.target.closest("[data-dots]");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();dotsTip(d)}if(e.key==="Escape")document.getElementById("dtip")?.remove()});
