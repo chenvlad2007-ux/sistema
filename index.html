@@ -66,6 +66,16 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field
 .lrow .lprev{grid-column:1/-1;font-size:12px;color:var(--glow);min-height:14px}
 @media(max-width:480px){.lrow{grid-template-columns:repeat(3,minmax(0,1fr))}.lrow .lex{grid-column:1/-1}}
 #plansec .steps3{list-style:none;padding:0;margin:0}#plansec .steps3 li{margin:6px 0}#plansec .steps3 label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}#plansec .steps3 input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;accent-color:var(--glow)}#plansec .steps3 input:checked+span{text-decoration:line-through;color:var(--dim)}
+.dqi .tm{display:inline-block;min-width:46px;font-variant-numeric:tabular-nums;color:var(--glow);font-weight:700;margin-right:8px;font-size:14px}
+.dqi .ed input[type=time]{width:104px;flex:none}
+#schedsec .lgtabs{display:flex;gap:6px;margin:0 0 12px}#schedsec .lgtabs button{flex:1;min-height:40px}#schedsec .lgtabs [aria-selected="true"]{border-color:var(--glow);color:var(--glow);background:color-mix(in srgb,var(--glow) 14%,transparent)}
+.srow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--div);font-size:15px}
+.srow .t{font-variant-numeric:tabular-nums;font-weight:700;color:var(--dim)}.srow .s{font-size:13px;white-space:nowrap;color:var(--dim)}
+.srow.nowh{background:color-mix(in srgb,var(--glow) 12%,transparent);border-radius:8px}.srow.nowh .t{color:var(--glow)}
+.srow .s.ok{color:var(--glow)}.srow .s.late{color:var(--red)}.srow .s.cur{color:var(--gold);font-weight:700}
+.snow{font-size:12px;color:var(--gold);padding:2px 10px}
+.sgrid{overflow-x:auto}.sgrid table{border-collapse:collapse;font-size:13px;min-width:100%}.sgrid th,.sgrid td{padding:6px 5px;border-bottom:1px solid var(--div);text-align:center;white-space:nowrap}.sgrid th:first-child,.sgrid td:first-child{text-align:left;position:sticky;left:0;background:var(--panel1,#0b1426);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.sgrid td.ok{color:var(--glow);font-weight:600}.sgrid td.no{color:var(--dim)}
 .lnk{background:none;border:0;padding:0;min-height:0;color:var(--glow);text-decoration:underline;font:inherit;cursor:pointer}
 @media(max-width:560px){
  #status{grid-template-columns:72px minmax(0,1fr);gap:10px 14px;align-items:start}
@@ -299,6 +309,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field
 <section class="win" aria-label="Бланк на сегодня">
   <h2><span id="dqtitle">Бланк на сегодня</span> <span class="dim" style="font-size:14px;font-weight:400;text-shadow:none" id="dqdate"></span></h2>
   <p id="trialnote" style="margin:-6px 0 12px;color:var(--gold);font-weight:600" hidden>Штрафа нет. Закрой все задания — получишь +200 опыта</p>
+  <p id="cdline" style="margin:-4px 0 12px;color:var(--glow);font-weight:600" role="status" hidden></p>
   <p class="steps1 dim" id="steps1" hidden>Нажимай «Отметить» — опыт начисляется сразу</p>
   <div class="dq" id="dq"></div>
   <div id="dqreward"></div>
@@ -331,6 +342,12 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--field
 .rE{color:#9aa8bb}.rD{color:#7fd88f}.rC{color:var(--glow)}.rB{color:#6f8bff}.rA{color:#ff8a5c}.rS{color:var(--gold)}
 #empty{padding:10px 0}
 </style>
+<section class="win" aria-label="Расписание" id="schedsec">
+  <h2>Расписание</h2>
+  <div class="lgtabs" role="tablist"><button type="button" role="tab" data-sv="0" aria-selected="true">Сегодня</button><button type="button" role="tab" data-sv="1" aria-selected="false">Вчера</button><button type="button" role="tab" data-sv="7" aria-selected="false">7 дней</button></div>
+  <div id="schedbody"></div>
+</section>
+
 <section class="win" aria-label="Квесты">
   <h2>Квесты</h2>
   <form id="qform">
@@ -617,7 +634,25 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dayShift=(k,n)=>{const [y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
-const HXP=15;function qTitle(q){return /рабоч\S* вес|силов|тренировк\S* в зале/i.test(q.n)?`<button type="button" class="lnk qopen" data-diary="1" style="color:inherit;text-decoration:none;font-weight:600">${esc(q.n)}</button> <button type="button" class="lnk" data-diary="1" style="font-size:12px;font-weight:400">открыть дневник</button>`:esc(q.n)}function QL(){return trialHideWeekly()?S.quests.filter(q=>q.rep!=="week"):S.quests}let petAnimT=0,petCur="";
+const HXP=15;
+const hhmm=(d=new Date())=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const tmin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function defTime(n){n=String(n||"").toLowerCase();const sl=/лечь спать до\s*(\d{1,2})(?:[:.](\d{2}))?/.exec(n);
+ if(sl)return String(Math.min(23,+sl[1])).padStart(2,"0")+":"+(sl[2]||"00");
+ if(/заряд/.test(n))return "08:00";if(/трениров|спорт|отжим|присед|пробеж|бег\b|зал/.test(n))return "19:00";
+ if(/чтени|читать|прочитать|книг|страниц/.test(n))return "21:00";if(/учёб|учеб|учить|шаг к цели|испанск|англ|язык|урок|курс/.test(n))return "17:00";return "12:00"}
+function ensureTimes(){S.daily.items.forEach(it=>{if(!tmin(it.time))it.time=defTime(it.n)})}
+const byTime=(a,b)=>tmin(a.time)-tmin(b.time);
+/* лимит: 60 минут между отметками */
+const CD_MIN=60;
+function cdLeft(){if(typeof trialDay==="function"&&trialDay())return 0;const t=S.lastMarkAt;if(!t)return 0;const left=CD_MIN-Math.floor((Date.now()-t)/60000);return left>0?left:0}
+function itemExempt(it){if(!it)return false;if(it.meas)return true;if(typeof recKind==="function"&&recKind(it.n))return true;const t=tmin(it.time);if(t==null)return false;const d=nowMin()-t;return d>=0&&d<=120}
+function questExempt(q){return !!q&&(!!q.pen||(typeof recKind==="function"&&!!recKind(q.n)))}
+function cdBlocked(exempt){return !exempt&&cdLeft()>0}
+function markStart(name,exempt){if(exempt)return;S.markPrev=S.lastMarkAt||0;S.lastMarkAt=Date.now();S.lastMarkBy=name}
+function markUndo(name){if(S.lastMarkBy===name){S.lastMarkAt=S.markPrev||0;S.lastMarkBy=""}}
+const cdTxt=()=>"через "+cdLeft()+" мин";function qTitle(q){return /рабоч\S* вес|силов|тренировк\S* в зале/i.test(q.n)?`<button type="button" class="lnk qopen" data-diary="1" style="color:inherit;text-decoration:none;font-weight:600">${esc(q.n)}</button> <button type="button" class="lnk" data-diary="1" style="font-size:12px;font-weight:400">открыть дневник</button>`:esc(q.n)}function QL(){return trialHideWeekly()?S.quests.filter(q=>q.rep!=="week"):S.quests}let petAnimT=0,petCur="";
 const UNL=[[3,"Подиум"],[7,"Уличный фонарь"],[10,"Дом"],[15,"Дерево"],[20,"Машина"],[25,"Мотоцикл"],[35,"Особняк"],[45,"Спорткар"]];
 let C3=null,C3M=null,chEdit=null,c3key="";
 const THEMES={blue:["Синий",193,218],red:["Красный",356,350],yellow:["Жёлтый",48,38],green:["Зелёный",140,152],pink:["Розовый",318,328]};
@@ -871,7 +906,7 @@ function rollover(){const k=today();if(S.daily.date===k)return;
  if(S.daily.date){const [a,b,c]=S.daily.date.split("-").map(Number),[x,y,z]=k.split("-").map(Number);
   const gap=Math.round((new Date(x,y-1,z)-new Date(a,b-1,c))/864e5),miss=Math.max(0,gap-(S.daily.done?1:0));
   if(miss&&S.flame>0){const was=S.flame;S.flame=Math.max(0,S.flame-3*miss);log(S.flame?S.flameName+" ослаб: "+was+" → "+S.flame:S.flameName+" уснул","b")}}
- S.daily.date=k;S.daily.done=false;S.daily.items.forEach(i=>i.c=0);checkEase()}
+ S.daily.date=k;S.daily.done=false;S.daily.items.forEach(i=>{i.c=0;delete i.doneAt});checkEase()}
 
 function gain(xp){const lv0=S.lvl;S.xp+=xp;dayAdd(xp);let ups=0;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=5;ups++}
  if(!ups)return;log("Уровень повышен до "+S.lvl+". Получено очков: "+ups*5+". "+(S.flameName||"Напарник")+": «"+PETS[S.pet?.sp||"cat"].snd+" "+CHEERS[Math.floor(Math.random()*CHEERS.length)]+"»","g");
@@ -901,19 +936,21 @@ function render(){
  if(!S.firstDay)S.firstDay=S.lastDone?"old":today();$("steps1").hidden=S.firstDay!==today();
  $("ring").parentElement.hidden=!!TD;$("fhead").classList.toggle("solo",!!TD);
  $("dqtitle").textContent=TD?"Испытание Системы · День 1":"Бланк на сегодня";$("trialnote").hidden=!TD;$("dqwarn").hidden=!!TD;
- $("dq").innerHTML=S.daily.items.map((it,i)=>editing?`<div class="dqi"><div class="ed"><input data-en="${i}" value="${esc(it.n)}" aria-label="Название"><input type="number" min="1" data-et="${i}" value="${it.t}" aria-label="Цель"><button data-del="${i}" aria-label="Удалить пункт">✕</button></div></div>`
-  :it.meas?`<div class="dqi${it.c?" ok":""}"><div><span class="nm">${esc(it.n)}</span> <span class="dim">+${HXP} опыта</span></div><div class="ctl">${it.c?`<button disabled style="border-color:var(--glow);color:var(--glow)">✓ ${esc(String(it.v))}</button>`:`<input type="number" min="0" inputmode="numeric" id="mv${i}" aria-label="Значение замера" style="width:90px"><button data-ms="${i}">Ввести</button>`}</div></div>`
-  :it.t===1?`<div class="dqi${it.c?" ok":""}"><div><span class="nm">${esc(it.n)}</span> <span class="dim">+${HXP} опыта</span></div><div class="ctl"><button data-dt="${i}" aria-pressed="${!!it.c}" style="${it.c?"border-color:var(--glow);color:var(--glow)":""}">${it.c?"✓ Сделано":"Отметить"}</button></div></div>`
-  :`<div class="dqi${it.c>=it.t?" ok":""}"><div><span class="nm">${esc(it.n)}</span> <span class="dim">[${it.c}/${it.t}]</span></div>
-   <div class="ctl"><button data-dm="${i}" aria-label="Минус">−</button><button data-dp="${i}" data-s="1">+1</button><button data-dp="${i}" data-s="${it.t>=50?10:1}" ${it.t>=50?"":"hidden"}>+10</button><button data-df="${i}">Всё</button></div>
+ ensureTimes();if(!editing)S.daily.items.sort(byTime);const CD=cdLeft();
+ $("cdline").hidden=!(CD>0&&!S.daily.done&&S.daily.items.some(x=>x.c<x.t&&!itemExempt(x)));$("cdline").textContent="[СИСТЕМА] Следующее задание можно отметить через "+CD+" мин";
+ $("dq").innerHTML=S.daily.items.map((it,i)=>editing?`<div class="dqi"><div class="ed"><input type="time" data-etm="${i}" value="${esc(it.time||"")}" aria-label="Время"><input data-en="${i}" value="${esc(it.n)}" aria-label="Название"><input type="number" min="1" data-et="${i}" value="${it.t}" aria-label="Цель"><button data-del="${i}" aria-label="Удалить пункт">✕</button></div></div>`
+  :it.meas?`<div class="dqi${it.c?" ok":""}"><div><span class="tm">${esc(it.time)}</span><span class="nm">${esc(it.n)}</span> <span class="dim">+${HXP} опыта</span></div><div class="ctl">${it.c?`<button disabled style="border-color:var(--glow);color:var(--glow)">✓ ${esc(String(it.v))}</button>`:`<input type="number" min="0" inputmode="numeric" id="mv${i}" aria-label="Значение замера" style="width:90px"><button data-ms="${i}">Ввести</button>`}</div></div>`
+  :it.t===1?`<div class="dqi${it.c?" ok":""}"><div><span class="tm">${esc(it.time)}</span><span class="nm">${esc(it.n)}</span> <span class="dim">+${HXP} опыта</span></div><div class="ctl">${!it.c&&CD>0&&!itemExempt(it)?`<button disabled>через ${CD} мин</button>`:`<button data-dt="${i}" aria-pressed="${!!it.c}" style="${it.c?"border-color:var(--glow);color:var(--glow)":""}">${it.c?"✓ Сделано":"Отметить"}</button>`}</div></div>`
+  :`<div class="dqi${it.c>=it.t?" ok":""}"><div><span class="tm">${esc(it.time)}</span><span class="nm">${esc(it.n)}</span> <span class="dim">[${it.c}/${it.t}]</span></div>
+   <div class="ctl"><button data-dm="${i}" aria-label="Минус">−</button><button data-dp="${i}" data-s="1">+1</button><button data-dp="${i}" data-s="${it.t>=50?10:1}" ${it.t>=50?"":"hidden"}>+10</button>${it.c<it.t&&CD>0&&!itemExempt(it)?`<button disabled>через ${CD} мин</button>`:`<button data-df="${i}">Всё</button>`}</div>
    <div class="bar"><i style="width:${Math.min(100,it.c/it.t*100)}%"></i></div></div>`).join("");
  $("dqreward").textContent=trialDay()?(S.daily.done?"Испытание пройдено. Награда получена: +200 опыта.":"Награда за закрытый бланк Испытания: +200 опыта."):S.daily.done?"Задание выполнено. Награда получена: +"+dayBonus(S.streak)+" опыта, +1 к выносливости.":"Награда за весь бланк: +"+dayBonus(nextStreak())+" опыта, +1 к выносливости"+(nextStreak()===1&&S.streak>1?" (серия начнётся заново)":"")+".";
  $("dqedit").textContent=editing?"Готово":"Настроить задание";$("dqadd").hidden=!editing;
  const sn=Object.fromEntries(STATS.map(s=>[s[0],s[2]]));
- $("ql").innerHTML=QL().length?QL().map(q=>`<div class="q${q.pen?" qpen":""}"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">${q.pen?"вернёт +"+q.pen+" опыта":"+"+RANKS[q.r][0]+" опыта"}${RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+sn[q.st]:""}${q.rep==="week"?" · раз в неделю":q.rep?" · каждый день":""}</div></div>${avail(q)?`<button data-qd="${q.id}">${q.rep==="day"?"Выполнено":"Отметить"}</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ ${q.rep==="week"?"Сделано":"Сегодня"}</button>`}<button class="x" data-qx="${q.id}" aria-label="Удалить квест">✕</button></div>`).join(""):`<p id="empty" class="dim">Квестов нет. Добавь первый.</p>`;
- gate();applyTheme();drawRing();try{drawRec()}catch(e){}$("guestln").hidden=!(who!=="pending"&&isGuest());if($("bdon"))$("bdon").checked=S.buddy!==false;if(typeof lgTick==="function")setTimeout(lgTick,0);if($("dgoal")&&document.activeElement!==$("dgoal"))$("dgoal").value=String(S.dayGoal||50);drawRadar();drawFlame();drawPlan();drawGrid();drawQuote();drawAva();draw3D();
+ $("ql").innerHTML=QL().length?QL().map(q=>`<div class="q${q.pen?" qpen":""}"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">${q.pen?"вернёт +"+q.pen+" опыта":"+"+RANKS[q.r][0]+" опыта"}${RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+sn[q.st]:""}${q.rep==="week"?" · раз в неделю":q.rep?" · каждый день":""}</div></div>${avail(q)&&cdLeft()>0&&!questExempt(q)?`<button disabled>через ${cdLeft()} мин</button>`:avail(q)?`<button data-qd="${q.id}">${q.rep==="day"?"Выполнено":"Отметить"}</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ ${q.rep==="week"?"Сделано":"Сегодня"}</button>`}<button class="x" data-qx="${q.id}" aria-label="Удалить квест">✕</button></div>`).join(""):`<p id="empty" class="dim">Квестов нет. Добавь первый.</p>`;
+ gate();applyTheme();drawRing();try{drawSched()}catch(e){}try{drawRec()}catch(e){}$("guestln").hidden=!(who!=="pending"&&isGuest());if($("bdon"))$("bdon").checked=S.buddy!==false;if(typeof lgTick==="function")setTimeout(lgTick,0);if($("dgoal")&&document.activeElement!==$("dgoal"))$("dgoal").value=String(S.dayGoal||50);drawRadar();drawFlame();drawPlan();drawGrid();drawQuote();drawAva();draw3D();
  const W=trialHideWeekly()?[]:S.quests.filter(q=>q.rep==="week");$("wq").previousElementSibling.hidden=trialHideWeekly();$("wq").hidden=trialHideWeekly();
- $("wq").innerHTML=W.length?W.map(q=>`<div class="q"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">+${RANKS[q.r][0]} опыта</div></div>${avail(q)?`<button data-qd="${q.id}">Отметить</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ Сделано</button>`}<span></span></div>`).join(""):`<p class="dim">Еженедельных квестов нет.</p>`;
+ $("wq").innerHTML=W.length?W.map(q=>`<div class="q"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">+${RANKS[q.r][0]} опыта</div></div>${avail(q)&&cdLeft()>0&&!questExempt(q)?`<button disabled>через ${cdLeft()} мин</button>`:avail(q)?`<button data-qd="${q.id}">Отметить</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ Сделано</button>`}<span></span></div>`).join(""):`<p class="dim">Еженедельных квестов нет.</p>`;
  $("log").innerHTML=S.log.length?S.log.map(l=>`<li><time>${esc(l.t)}</time><span class="${esc(l.cls)}">${esc(l.txt)}</span></li>`).join(""):`<li class="dim">Система активирована. Ты стал игроком.</li>`;
 }
 function commit(){save();render()}
@@ -997,24 +1034,24 @@ $("qs").innerHTML=STATS.map(s=>`<option value="${s[0]}">${s[2]}</option>`).join(
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
  if(D.up&&S.pts>0){snap();S.stats[D.up]++;S.pts--;commit()}
- else if(D.dp!=null){snap();rollover();const it=S.daily.items[D.dp],was=it.c>=it.t;it.c=Math.min(it.t,it.c+Number(D.s));if(!was&&it.c>=it.t){toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");gain(HXP)}checkDaily();commit();if(it.c>=it.t)sheetMark(it.n,true)}
- else if(D.ms!=null){rollover();const it=S.daily.items[D.ms],v=$("mv"+D.ms)?.value;if(v===""||v==null||isNaN(+v)){toast("Введи число");return}snap();it.v=+v;it.c=1;
+ else if(D.dp!=null){rollover();const it=S.daily.items[D.dp],was=it.c>=it.t,ex=itemExempt(it);if(!was&&it.c+Number(D.s)>=it.t&&cdBlocked(ex)){toast("Следующее задание можно отметить "+cdTxt());return}snap();it.c=Math.min(it.t,it.c+Number(D.s));if(!was&&it.c>=it.t){it.doneAt=hhmm();markStart(it.n,ex);toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");gain(HXP)}checkDaily();commit();if(it.c>=it.t)sheetMark(it.n,true)}
+ else if(D.ms!=null){rollover();const it=S.daily.items[D.ms],v=$("mv"+D.ms)?.value;if(v===""||v==null||isNaN(+v)){toast("Введи число");return}snap();it.v=+v;it.c=1;it.doneAt=hhmm();
   if(S.trial&&S.trial.stage==="active"){S.trial.meas=+v;S.trial.measKind=it.meas}toast("+"+HXP+" опыта");log("Замер: «"+it.n.replace(/ — введи число/,"")+"» = "+it.v);gain(HXP);checkDaily();commit()}
  else if(D.dt!=null){rollover();const it=S.daily.items[D.dt];
-  if(!it.c){snap();it.c=1;petReact("hop");toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");checkDaily();gain(HXP);commit();sheetMark(it.n,true)}
-  else if(!S.daily.done){snap();it.c=0;petReact("shake");loseXP(HXP);commit();sheetMark(it.n,false)}}
- else if(D.dm!=null){const it=S.daily.items[D.dm];if(it.c>0&&!S.daily.done){snap();const was=it.c>=it.t;it.c--;if(was&&it.c<it.t){loseXP(HXP);sheetMark(it.n,false)}commit()}}
- else if(D.df!=null){snap();rollover();const it=S.daily.items[D.df],was=it.c>=it.t;it.c=it.t;if(!was){toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");gain(HXP)}checkDaily();commit();sheetMark(it.n,true)}
+  if(!it.c){const ex=itemExempt(it);if(cdBlocked(ex)){toast("Следующее задание можно отметить "+cdTxt());return}snap();it.c=1;it.doneAt=hhmm();markStart(it.n,ex);petReact("hop");toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");checkDaily();gain(HXP);commit();sheetMark(it.n,true)}
+  else if(!S.daily.done){snap();it.c=0;delete it.doneAt;markUndo(it.n);petReact("shake");loseXP(HXP);commit();sheetMark(it.n,false)}}
+ else if(D.dm!=null){const it=S.daily.items[D.dm];if(it.c>0&&!S.daily.done){snap();const was=it.c>=it.t;it.c--;if(was&&it.c<it.t){delete it.doneAt;markUndo(it.n);loseXP(HXP);sheetMark(it.n,false)}commit()}}
+ else if(D.df!=null){rollover();const it=S.daily.items[D.df],was=it.c>=it.t,ex=itemExempt(it);if(!was&&cdBlocked(ex)){toast("Следующее задание можно отметить "+cdTxt());return}snap();it.c=it.t;if(!was){it.doneAt=hhmm();markStart(it.n,ex);toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");gain(HXP)}checkDaily();commit();sheetMark(it.n,true)}
  else if(D.del!=null){S.daily.items.splice(D.del,1);commit()}
- else if(D.qd){const q=S.quests.find(x=>x.id===D.qd);if(!q||!avail(q))return;snap();q.last=today();if(q.pen){S.quests=S.quests.filter(x=>x!==q);log("Штрафной квест выполнен. Опыт возвращён: +"+q.pen,"g");toast("+"+q.pen+" опыта возвращено");gain(q.pen);commit();return}toast("+"+RANKS[q.r][0]+" опыта"+(RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+STATS.find(s=>s[0]===q.st)[2].toLowerCase():""));const [xp,sp]=RANKS[q.r];S.stats[q.st]+=sp;S.total++;
+ else if(D.qd){const q=S.quests.find(x=>x.id===D.qd);if(!q||!avail(q))return;const qex=questExempt(q);if(cdBlocked(qex)){toast("Следующее задание можно отметить "+cdTxt());return}snap();q.last=today();markStart(q.n,qex);if(q.pen){S.quests=S.quests.filter(x=>x!==q);log("Штрафной квест выполнен. Опыт возвращён: +"+q.pen,"g");toast("+"+q.pen+" опыта возвращено");gain(q.pen);commit();return}toast("+"+RANKS[q.r][0]+" опыта"+(RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+STATS.find(s=>s[0]===q.st)[2].toLowerCase():""));const [xp,sp]=RANKS[q.r];S.stats[q.st]+=sp;S.total++;
   log("Квест выполнен: «"+q.n+"» +"+xp+" опыта"+(sp?", +"+sp+" "+STATS.find(s=>s[0]===q.st)[2].toLowerCase():""));
   if(!q.rep)S.quests=S.quests.filter(x=>x!==q);gain(xp);commit();sheetMark(q.n,true)}
  else if(D.qx){snap();S.quests=S.quests.filter(x=>x.id!==D.qx);commit()}
 });
 $("undo").onclick=()=>{if(!undoSnap)return;S=merge(JSON.parse(undoSnap));undoSnap=null;$("undo").disabled=true;buildDiag();commit()};
 $("dqedit").onclick=()=>{editing=!editing;if(!editing){S.daily.done=S.daily.done&&S.daily.items.every(i=>i.c>=i.t)}commit()};
-$("dqadd").onclick=()=>{S.daily.items.push({n:"Новая привычка",t:1,c:0,st:"vit"});commit()};
-$("dq").addEventListener("change",e=>{const x=e.target;if(x.dataset.en!=null)S.daily.items[x.dataset.en].n=x.value.trim()||"Пункт";
+$("dqadd").onclick=()=>{S.daily.items.push({n:"Новая привычка",t:1,c:0,st:"vit",time:"12:00"});commit()};
+$("dq").addEventListener("change",e=>{const x=e.target;if(x.dataset.etm!=null&&tmin(x.value)!=null){S.daily.items[x.dataset.etm].time=x.value;save();drawSched()}if(x.dataset.en!=null)S.daily.items[x.dataset.en].n=x.value.trim()||"Пункт";
  if(x.dataset.et!=null){const it=S.daily.items[x.dataset.et];it.t=Math.max(1,parseInt(x.value)||1);it.c=Math.min(it.c,it.t)}save()});
 $("fname").addEventListener("change",e=>{const v=e.target.value.trim()||"Тень";if(v!==S.flameName){log("Питомец получил имя: "+v,"g");S.flameName=v}commit()});
 $("fname").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
@@ -1173,6 +1210,24 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-diary]");i
 // шаги к цели: отметка даёт +30, снятие отменяет
 document.addEventListener("change",e=>{const x=e.target.closest("[data-step]");if(!x)return;const s=S.plan?.steps?.[+x.dataset.step];if(!s)return;snap();
  if(x.checked&&!s.done){s.done=true;log("Шаг к цели выполнен: «"+s.t+"» +30 опыта","g");toast("+30 опыта");gain(30)}else if(!x.checked&&s.done){s.done=false;loseXP(30)}commit()});
+
+/* ===== Расписание ===== */
+let schedView=0;
+function drawSched(){const B=$("schedbody");if(!B)return;$("schedsec").querySelectorAll("[data-sv]").forEach(t=>t.setAttribute("aria-selected",+t.dataset.sv===schedView));ensureTimes();
+ const items=[...S.daily.items].sort(byTime),nm=nowMin(),hr=Math.floor(nm/60),k=today();
+ if(schedView===0){if(!items.length){B.innerHTML=`<p class="dim">В бланке пока нет заданий.</p>`;return}let shown=false;
+  B.innerHTML=items.map(it=>{const t=tmin(it.time),done=it.c>=it.t;let st,cls;
+   if(done){st="✓ в "+(it.doneAt||"—");cls="ok"}else if(nm>=t&&nm-t<=120){st="сейчас";cls="cur"}else if(nm>t){st="просрочено";cls="late"}else{st="позже";cls=""}
+   let mark="";if(!shown&&t>nm){shown=true;mark=`<div class="snow">сейчас ${hhmm()}</div>`}
+   return mark+`<div class="srow${Math.floor(t/60)===hr?" nowh":""}"><span class="t">${esc(it.time)}</span><span>${esc(it.n)}</span><span class="s ${cls}">${st}</span></div>`}).join("")+(shown?"":`<div class="snow">сейчас ${hhmm()}</div>`);return}
+ if(schedView===1){const y=dayShift(k,-1),H=(S.hist||{})[y]||{d:[],times:{}},T=H.times||{},names=[...new Set([...items.map(i=>i.n),...(H.d||[])])];
+  const tOf=n=>items.find(i=>i.n===n)?.time||T[n]||"12:00";
+  B.innerHTML=names.length?names.sort((a,b)=>tmin(tOf(a))-tmin(tOf(b))).map(n=>{const ok=(H.d||[]).includes(n);return `<div class="srow"><span class="t">${esc(tOf(n))}</span><span>${esc(n)}</span><span class="s ${ok?"ok":"late"}">${ok?"✓ в "+(T[n]||"—"):"не отмечено"}</span></div>`}).join(""):`<p class="dim">За вчера записей нет.</p>`;return}
+ const days=[...Array(7)].map((_,i)=>dayShift(k,i-6)),names=items.map(i=>i.n);
+ B.innerHTML=names.length?`<div class="sgrid"><table><thead><tr><th>Привычка</th>${days.map(d=>`<th>${d.slice(8)}.${d.slice(5,7)}</th>`).join("")}</tr></thead><tbody>${names.map(n=>`<tr><td title="${esc(n)}">${esc(n)}</td>${days.map(d=>{const H=(S.hist||{})[d];const ok=H&&(H.d||[]).includes(n);const t=H&&H.times&&H.times[n];return ok?`<td class="ok">${esc(t||"✓")}</td>`:`<td class="no">—</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="dim">В бланке пока нет заданий.</p>`}
+$("schedsec").addEventListener("click",e=>{const t=e.target.closest("[data-sv]");if(!t)return;schedView=+t.dataset.sv;drawSched()});
+// раз в минуту: таймер лимита и статусы расписания
+let cdPrev=-1;setInterval(()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){drawSched();return}const c=cdLeft();if(c!==cdPrev||c>0){cdPrev=c;render()}else drawSched()},60000);
 $("dgoal").onchange=e=>{S.dayGoal=+e.target.value;commit()};
 $("qnext").onclick=()=>{qShift++;drawQuote()};
 function bkMake(){const {avatar,...rest}=S;return "SYS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}
@@ -1200,7 +1255,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")$("lvup").classList.remove("o
 /* ---- таблица привычек: история отметок по дням, хранится в самом приложении ---- */
 function sheetMark(name,val){const k=today();S.hist=S.hist||{};const day=S.hist[k]=S.hist[k]||{d:[],w:[]};
  const kind=S.quests.some(q=>q.n===name&&q.rep==="week")?"w":S.daily.items.some(i=>i.n===name)?"d":null;if(!kind)return;
- const set=new Set(day[kind]);val?set.add(name):set.delete(name);day[kind]=[...set];save();drawGrid()}
+ const set=new Set(day[kind]);val?set.add(name):set.delete(name);day[kind]=[...set];day.times=day.times||{};if(val)day.times[name]=day.times[name]||hhmm();else delete day.times[name];save();drawGrid()}
 function backfill(){const k=today();S.hist=S.hist||{};const day=S.hist[k]=S.hist[k]||{d:[],w:[]};
  day.d=[...new Set([...day.d,...S.daily.items.filter(i=>i.c>=i.t).map(i=>i.n)])];
  day.w=[...new Set([...day.w,...S.quests.filter(q=>q.rep==="week"&&q.last===k).map(q=>q.n)])];
