@@ -103,6 +103,8 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
 .recpick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.recpick[hidden]{display:none}.rectabs{flex-wrap:wrap}#recsec .rectabs button{flex:1 1 auto;min-width:90px}
 .rsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rsum div{border:1px solid var(--div);border-radius:8px;padding:8px;text-align:center}.rsum b{display:block;font-size:20px;color:var(--gold)}.rsum span{font-size:12px;color:var(--dim)}
 .rshelf{margin:0;padding-left:18px}.rshelf li{margin:3px 0}
+.ptpend{margin-top:6px;font-weight:500;color:var(--gold)}.ptadd{color:var(--gold);font-size:15px;margin-left:4px}.ptbtns{display:inline-flex;gap:4px;justify-content:flex-end;min-width:44px}.st .ptbtns button{width:40px;padding:0}.st{grid-template-columns:2.2em minmax(0,1fr) auto auto!important}
+.rdc{width:28px;text-align:right}.rdel{color:var(--dim);text-decoration:none;font-size:14px;padding:0 4px}.rdel:hover{color:var(--red)}
 .lnk{background:none;border:0;padding:0;min-height:0;color:var(--glow);text-decoration:underline;font:inherit;cursor:pointer}
 @media(max-width:560px){
  #status{grid-template-columns:72px minmax(0,1fr);gap:10px 14px;align-items:start}
@@ -213,10 +215,15 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
 .ring b{font-size:20px;color:var(--ink)}.ring span{font-size:11px;color:var(--dim)}#dgoal{min-height:32px;font-size:14px;padding:0 6px}
 .tomline{margin:0 0 12px;padding:8px 10px;border:1px solid var(--glow);border-radius:8px;color:var(--glow);font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.tomline[hidden]{display:none}
 .bltabs{display:flex;gap:6px;margin:4px 0 14px}.bltabs button{flex:1;min-height:40px}.bltabs [aria-selected="true"]{border-color:var(--glow);color:var(--glow);background:color-mix(in srgb,var(--glow) 14%,transparent)}.bltabs .lock{opacity:.6}
-.dots{display:inline-flex;gap:3px;white-space:nowrap;vertical-align:middle;margin-left:8px;flex:none}
+.dots{display:inline-flex;gap:0;white-space:nowrap;vertical-align:middle;margin-left:8px;flex:none}
 .dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--glow);box-sizing:border-box;display:inline-block}
+.dots{cursor:pointer;align-items:flex-end;border-radius:4px}.dots:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.dcell{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:14px;gap:2px}
+.dl{font-size:9px;line-height:1;font-weight:400;color:var(--dim)}.dl.t{color:var(--gold);font-weight:500}
+#dtip{position:absolute;z-index:20;background:var(--panel1,#0b1426);border:1px solid var(--glow);border-radius:8px;padding:8px 10px;font-size:13px;max-width:260px;box-shadow:0 6px 20px #000a}
+#dtip .dleg{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;color:var(--dim)}#dtip .dleg span{display:inline-flex;gap:4px;align-items:center}
 .dot.y{background:var(--glow)}.dot.off{border-color:var(--div);background:var(--div)}.dot.t{box-shadow:0 0 0 1.5px var(--gold)}
-@media(max-width:560px){.dot{width:6px;height:6px}.dots{gap:2px;margin-left:6px}.bltabs button{font-size:14px;padding:0 4px;white-space:nowrap}}
+@media(max-width:560px){.dot{width:6px;height:6px}.dots{gap:0;margin-left:6px}.dcell{min-width:12px}.dl{font-size:8px}.bltabs button{font-size:14px;padding:0 4px;white-space:nowrap}}
 .dqhead{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:start}
 .dqleft .ringrow{margin:6px 0 10px}
 .petcard{width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 8px;min-height:0;background:var(--field);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
@@ -704,7 +711,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const dayShift=(k,n)=>{const [y,m,d]=k.split("-").map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
-const HXP=15;const isDefName=n=>{n=String(n||"").trim();return !n||n==="Игрок"||n==="Новый игрок"};const shownName=n=>isDefName(n)?"Без имени":n;
+const HXP=15;let ptPend={};const ptTxt=()=>Object.entries(ptPend).filter(([k,v])=>v>0).map(([k,v])=>"+"+v+" "+({str:"Сила",agi:"Ловкость",vit:"Выносливость",int:"Интеллект",per:"Восприятие"})[k]).join(", ");const isDefName=n=>{n=String(n||"").trim();return !n||n==="Игрок"||n==="Новый игрок"};const shownName=n=>isDefName(n)?"Без имени":n;
 const hhmm=(d=new Date())=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 const tmin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
@@ -779,8 +786,19 @@ function markStart(name,exempt){if(exempt)return;S.markPrev=S.lastMarkAt||0;S.la
 function markUndo(name){if(S.lastMarkBy===name){S.lastMarkAt=S.markPrev||0;S.lastMarkBy=""}}
 const cdTxt=()=>"через "+cdLeft()+" мин";
 function cdNotice(){toast("[СИСТЕМА] Следующее задание можно отметить "+cdTxt());const l=document.getElementById("cdline");if(l){l.hidden=false;l.textContent="[СИСТЕМА] Следующее задание можно отметить через "+cdLeft()+" мин";l.classList.remove("flash");void l.offsetWidth;l.classList.add("flash")}}const restName=it=>it.n.replace(/\s*\d+\s*мин\.?$/i,"").trim();
-function dotsHTML(it){if(it.extra)return "";const k=today(),H=S.hist||{};let s="",lab=[];for(let j=6;j>=0;j--){const d=dayShift(k,-j),done=(H[d]&&(H[d].d||[]).includes(it.n))||(j===0&&it.c>=it.t),off=!done&&offOn(it,d);lab.push(done?"да":off?"отдых":"нет");s+=`<i class="dot${done?" y":off?" off":""}${j===0?" t":""}"></i>`}
- return `<span class="dots" role="img" aria-label="Последние 7 дней: ${lab.join(", ")}">${s}</span>`}
+let dotsHead=false;const DOW2=["вс","пн","вт","ср","чт","пт","сб"];
+function dotsHTML(it){if(it.extra)return "";const k=today(),H=S.hist||{},head=dotsHead;dotsHead=false;let s="",lab=[];
+ for(let j=6;j>=0;j--){const d=dayShift(k,-j),done=(H[d]&&(H[d].d||[]).includes(it.n))||(j===0&&it.c>=it.t),off=!done&&offOn(it,d);lab.push(done?"да":off?"отдых":"нет");
+  s+=`<span class="dcell">${head?`<b class="dl${j===0?" t":""}">${DOW2[new Date(d+"T12:00").getDay()]}</b>`:""}<i class="dot${done?" y":off?" off":""}${j===0?" t":""}"></i></span>`}
+ return `<span class="dots${head?" hd":""}" role="button" tabindex="0" data-dots="${esc(it.n)}" aria-label="Последние 7 дней: ${lab.join(", ")}. Нажми для подробностей">${s}</span>`}
+function dotsStat(n){const it=S.daily.items.find(i=>i.n===n);if(!it)return null;const k=today(),H=S.hist||{};let dn=0,off=0;for(let j=6;j>=0;j--){const d=dayShift(k,-j),done=(H[d]&&(H[d].d||[]).includes(n))||(j===0&&it.c>=it.t);if(done)dn++;else if(offOn(it,d))off++}return {dn,tot:7-off}}
+function dotsTip(el){document.getElementById("dtip")?.remove();const n=el.dataset.dots,st=dotsStat(n);if(!st)return;const t=document.createElement("div");t.id="dtip";t.setAttribute("role","tooltip");
+ t.innerHTML=`<b>${esc(n)}: ${st.dn} из ${st.tot} ${(()=>{const a=st.tot%10,b=st.tot%100;return a===1&&b!==11?"дня":"дней"})()}</b><div class="dleg"><span><i class="dot y"></i> сделано</span><span><i class="dot"></i> пропуск</span><span><i class="dot off"></i> отдых</span></div>`;
+ document.body.append(t);const r=el.getBoundingClientRect(),w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+8+scrollY)+"px"}
+document.addEventListener("click",e=>{const d=e.target.closest("[data-dots]");if(d){dotsTip(d);return}if(!e.target.closest("#dtip"))document.getElementById("dtip")?.remove()});
+document.addEventListener("keydown",e=>{const d=e.target.closest&&e.target.closest("[data-dots]");if(d&&(e.key==="Enter"||e.key===" ")){e.preventDefault();dotsTip(d)}if(e.key==="Escape")document.getElementById("dtip")?.remove()});
+function weekLabel(){const MG=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],now=new Date(),dow=(now.getDay()+6)%7,a=new Date(now);a.setDate(now.getDate()-dow);const b=new Date(a);b.setDate(a.getDate()+6);
+ return "Неделя "+(a.getMonth()===b.getMonth()?a.getDate()+"–"+b.getDate()+" "+MG[b.getMonth()]:a.getDate()+" "+MG[a.getMonth()]+" – "+b.getDate()+" "+MG[b.getMonth()])}
 function weekMarks(){const k=today(),now=new Date(),dow=(now.getDay()+6)%7,H=S.hist||{};let x=0,y=0;
  for(let j=0;j<7;j++){const d=dayShift(k,j-dow);S.daily.items.forEach(it=>{if(it.extra||offOn(it,d))return;y++;if(j<=dow&&((H[d]&&(H[d].d||[]).includes(it.n))||(d===k&&it.c>=it.t)))x++})}return [x,y]}
 function blTabs(){const t=S.blTab||"today",lock=S.lvl<3,cur=t==="month"&&lock?"today":t;
@@ -1124,14 +1142,15 @@ function render(){
  $("ttl").textContent="Ступень: "+STAGES[stageOf(S.lvl)].n;drawEvo();
  const n=need(S.lvl);$("xpt").textContent=S.xp+" / "+n;$("xpb").style.width=Math.min(100,S.xp/n*100)+"%";
  $("streak").textContent=S.streak;$("done").textContent=S.total;$("best").textContent=S.best;
- $("ptsline").textContent=S.pts?"Свободные очки: "+S.pts+" — распредели их":"";
+ {const used=Object.values(ptPend).reduce((a,b)=>a+b,0);if(used>S.pts){ptPend={}}const left=S.pts-Object.values(ptPend).reduce((a,b)=>a+b,0);
+  $("ptsline").innerHTML=S.pts?`Свободные очки: ${left} из ${S.pts}${used?`<div class="ptpend">Распределено: ${esc(ptTxt())}<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" id="ptok" class="btn1">Подтвердить распределение</button><button type="button" id="ptreset">Сбросить</button></div></div>`:" — распредели их"}`:""}
  $("stats").className="stats"+(S.pts?" pts":"");
  const EFF={int:()=>`+${intPct()}% ко всему опыту (+1% за каждые 5 очков сверх 10, до +30%)`,
   vit:()=>`Щитов от штрафа в неделю: ${shieldTotal()}, осталось ${shieldLeft()} (1 щит за каждые 10 очков)`,
   agi:()=>canMove()?"Можно перенести 1 привычку в день на завтра":"С 15 очков: перенос 1 привычки в день на завтра",
   per:()=>`Шанс секретного квеста при закрытии дня: ${perPct()}%`,
   str:()=>`Рекорд в силовых: +${liftRecXP()} опыта`};
- $("stats").innerHTML=STATS.map(([k,a,f])=>`<div class="st"><span>${a}</span><span class="dim">${f}</span><b>${S.stats[k]}</b><button data-up="${k}" aria-label="Добавить очко: ${f}">+</button><small class="steff">${EFF[k]()}</small></div>`).join("");
+ $("stats").innerHTML=STATS.map(([k,a,f])=>`<div class="st"><span>${a}</span><span class="dim">${f}</span><b>${S.stats[k]}${ptPend[k]?`<span class="ptadd">+${ptPend[k]}</span>`:""}</b><span class="ptbtns">${ptPend[k]?`<button data-down="${k}" aria-label="Убрать очко: ${f}">−</button>`:""}<button data-up="${k}" aria-label="Добавить очко: ${f}">+</button></span><small class="steff">${EFF[k]()}</small></div>`).join("");
  const [y,m,d]=S.daily.date.split("-");const TD=trialDay();$("dqdate").textContent=TD?"":d?d+"."+m+"."+y:"";
  if(!S.firstDay)S.firstDay=S.lastDone?"old":today();$("steps1").hidden=S.firstDay!==today();
  $("ring").parentElement.hidden=!!TD;
@@ -1139,7 +1158,7 @@ function render(){
  {const nq=S.quests.filter(q=>!q.exp||q.exp>Date.now());if(nq.length!==S.quests.length){S.quests=nq;log("Секретный квест исчез: время вышло","b")}}
  ensureTimes();if(!editing)S.daily.items.sort(byTime);const CD=cdLeft();
  $("cdline").hidden=!(CD>0&&!S.daily.done&&S.daily.items.some(x=>x.c<x.t&&!x.moved&&!offToday(x)&&!itemExempt(x)));$("cdline").textContent="[СИСТЕМА] Следующее задание можно отметить через "+CD+" мин";
- $("dq").innerHTML=S.daily.items.map((it,i)=>!editing&&(offToday(it)||hideTrialExtra(it))?"":editing?`<div class="dqi"><div class="ed"><input type="time" data-etm="${i}" value="${esc(it.time||"")}" aria-label="Время"><input data-en="${i}" value="${esc(it.n)}" aria-label="Название"><input type="number" min="1" data-et="${i}" value="${it.t}" aria-label="Цель"><button data-del="${i}" aria-label="Удалить пункт">✕</button>${Array.isArray(it.days)?`<span class="edays">${WEEK.map(d=>`<button type="button" data-eday="${i}" data-d="${d}" aria-pressed="${it.days.includes(d)}">${d}</button>`).join("")}</span>`:""}</div></div>`
+ dotsHead=!editing;$("dq").innerHTML=S.daily.items.map((it,i)=>!editing&&(offToday(it)||hideTrialExtra(it))?"":editing?`<div class="dqi"><div class="ed"><input type="time" data-etm="${i}" value="${esc(it.time||"")}" aria-label="Время"><input data-en="${i}" value="${esc(it.n)}" aria-label="Название"><input type="number" min="1" data-et="${i}" value="${it.t}" aria-label="Цель"><button data-del="${i}" aria-label="Удалить пункт">✕</button>${Array.isArray(it.days)?`<span class="edays">${WEEK.map(d=>`<button type="button" data-eday="${i}" data-d="${d}" aria-pressed="${it.days.includes(d)}">${d}</button>`).join("")}</span>`:""}</div></div>`
   :it.meas?`<div class="dqi${it.c?" ok":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${dotsHTML(it)} <span class="dim">+${HXP} опыта</span></div><div class="ctl">${it.c?`<button disabled style="border-color:var(--glow);color:var(--glow)">✓ ${esc(String(it.v))}</button>`:`<input type="number" min="0" inputmode="numeric" id="mv${i}" aria-label="Значение замера" style="width:90px"><button data-ms="${i}">Ввести</button>`}</div></div>`
   :it.t===1?`<div class="dqi${it.c?" ok":""}${it.moved?" mv":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${dotsHTML(it)} <span class="dim">+${it.c&&it.xp?it.xp:HXP} опыта</span>${dqExtra(it,i)}</div><div class="ctl">${dqBtn(it,i,CD)}</div></div>`
   :`<div class="dqi${it.c>=it.t?" ok":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${dotsHTML(it)} <span class="dim">[${it.c}/${it.t}]</span></div>
@@ -1149,7 +1168,7 @@ function render(){
  $("dqedit").textContent=editing?"Готово":"Настроить задание";$("dqadd").hidden=!editing;
  const sn=Object.fromEntries(STATS.map(s=>[s[0],s[2]]));
  $("ql").innerHTML=QL().length?QL().map(q=>`<div class="q${q.pen?" qpen":""}"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">${q.pen?"вернёт +"+q.pen+" опыта":"+"+RANKS[q.r][0]+" опыта"}${RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+sn[q.st]:""}${q.rep==="week"?" · раз в неделю":q.rep?" · каждый день":""}</div></div>${avail(q)&&cdLeft()>0&&!questExempt(q)?cdBtn(`data-qd="${q.id}"`,q.rep==="day"?"Выполнено":"Отметить",cdLeft()):avail(q)?`<button data-qd="${q.id}">Отметить</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ ${q.rep==="week"?"Сделано":"Сегодня"}</button>`}<button class="x" data-qx="${q.id}" aria-label="Удалить квест">✕</button></div>`).join(""):`<p id="empty" class="dim">Квестов нет. Добавь первый.</p>`;
- gate();applyTheme();drawRing();try{$("nmhint").hidden=!isDefName(S.name)}catch(e){}try{const rs=S.daily.items.filter(it=>offToday(it)&&!hideTrialExtra(it)).map(restName);$("restline").hidden=!rs.length;$("restline").textContent="Сегодня отдых: "+rs.join(", ")}catch(e){}try{const s=sleepM(),th=s!=null?s-120:1260;$("tomline").hidden=!(S.tomSeen!==today()&&tKey(nowMin())>=th&&S.registered)}catch(e){}try{blTabs();const [wx,wy]=weekMarks();$("wkline").textContent=wy?"На этой неделе: "+wx+" из "+wy+" отметок":""}catch(e){}try{drawSched()}catch(e){}try{drawRec()}catch(e){}$("guestln").hidden=!(who!=="pending"&&isGuest());if($("bdon"))$("bdon").checked=S.buddy!==false;if(typeof lgTick==="function")setTimeout(lgTick,0);if($("dgoal")&&document.activeElement!==$("dgoal"))$("dgoal").value=String(S.dayGoal||50);drawRadar();drawFlame();drawPlan();drawGrid();drawQuote();drawAva();draw3D();
+ gate();applyTheme();drawRing();try{$("nmhint").hidden=!isDefName(S.name)}catch(e){}try{const rs=S.daily.items.filter(it=>offToday(it)&&!hideTrialExtra(it)).map(restName);$("restline").hidden=!rs.length;$("restline").textContent="Сегодня отдых: "+rs.join(", ")}catch(e){}try{const s=sleepM(),th=s!=null?s-120:1260;$("tomline").hidden=!(S.tomSeen!==today()&&tKey(nowMin())>=th&&S.registered)}catch(e){}try{blTabs();const [wx,wy]=weekMarks();$("wkline").textContent=wy?weekLabel()+": "+wx+" из "+wy+" отметок":""}catch(e){}try{drawSched()}catch(e){}try{drawRec()}catch(e){}$("guestln").hidden=!(who!=="pending"&&isGuest());if($("bdon"))$("bdon").checked=S.buddy!==false;if(typeof lgTick==="function")setTimeout(lgTick,0);if($("dgoal")&&document.activeElement!==$("dgoal"))$("dgoal").value=String(S.dayGoal||50);drawRadar();drawFlame();drawPlan();drawGrid();drawQuote();drawAva();draw3D();
  const W=trialHideWeekly()?[]:S.quests.filter(q=>q.rep==="week");$("wq").previousElementSibling.hidden=trialHideWeekly();$("wq").hidden=trialHideWeekly();
  $("wq").innerHTML=W.length?W.map(q=>`<div class="q"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">+${q.xp||RANKS[q.r][0]} опыта</div></div>${avail(q)&&cdLeft()>0&&!questExempt(q)?cdBtn(`data-qd="${q.id}"`,"Отметить",cdLeft()):avail(q)?`<button data-qd="${q.id}">Отметить</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ Сделано</button>`}<span></span></div>`).join(""):`<p class="dim">Еженедельных квестов нет.</p>`;
  $("log").innerHTML=S.log.length?S.log.map(l=>`<li><time>${esc(l.t)}</time><span class="${esc(l.cls)}">${esc(l.txt)}</span></li>`).join(""):`<li class="dim">Система активирована. Ты стал игроком.</li>`;
@@ -1240,7 +1259,10 @@ $("qr").innerHTML=Object.keys(RANKS).map(r=>`<option value="${r}"${r==="C"?" sel
 $("qs").innerHTML=STATS.map(s=>`<option value="${s[0]}">${s[2]}</option>`).join("");
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
- if(D.up&&S.pts>0){snap();S.stats[D.up]++;S.pts--;commit()}
+ if(D.up){const used=Object.values(ptPend).reduce((a,b)=>a+b,0);if(used>=S.pts)return;ptPend[D.up]=(ptPend[D.up]||0)+1;render()}
+ else if(D.down){if(ptPend[D.down]>0){ptPend[D.down]--;if(!ptPend[D.down])delete ptPend[D.down];render()}}
+ else if(b.id==="ptok"){const used=Object.values(ptPend).reduce((a,b)=>a+b,0);if(!used)return;const txt=ptTxt();snap();Object.entries(ptPend).forEach(([k,v])=>{S.stats[k]+=v});S.pts-=used;log("Очки распределены: "+txt,"g");toast("Очки распределены");ptPend={};commit()}
+ else if(b.id==="ptreset"){ptPend={};render()}
  else if(D.dp!=null){rollover();const it=S.daily.items[D.dp],was=it.c>=it.t,ex=itemExempt(it);if(!was&&it.c+Number(D.s)>=it.t&&cdBlocked(ex)){cdNotice();return}snap();it.c=Math.min(it.t,it.c+Number(D.s));if(!was&&it.c>=it.t){it.doneAt=hhmm();markStart(it.n,ex);petReact("hop");toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");gain(HXP)}checkDaily();commit();if(it.c>=it.t)sheetMark(it.n,true)}
  else if(D.ms!=null){rollover();const it=S.daily.items[D.ms],v=$("mv"+D.ms)?.value;if(v===""||v==null||isNaN(+v)){toast("Введи число");return}snap();it.v=+v;it.c=1;it.doneAt=hhmm();petReact("hop");
   if(S.trial&&S.trial.stage==="active"){S.trial.meas=+v;S.trial.measKind=it.meas}toast("+"+HXP+" опыта");log("Замер: «"+it.n.replace(/ — введи число/,"")+"» = "+it.v);gain(HXP);checkDaily();commit()}
@@ -1259,7 +1281,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(D.qd){const q=S.quests.find(x=>x.id===D.qd);if(!q||!avail(q))return;const qex=questExempt(q);if(cdBlocked(qex)){cdNotice();return}snap();q.last=today();markStart(q.n,qex);petReact("hop");if(q.pen){S.quests=S.quests.filter(x=>x!==q);log("Штрафной квест выполнен. Опыт возвращён: +"+q.pen,"g");toast("+"+q.pen+" опыта возвращено");gain(q.pen,true);commit();return}toast("+"+(q.xp||RANKS[q.r][0])+" опыта"+(RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+STATS.find(s=>s[0]===q.st)[2].toLowerCase():""));const xp=q.xp||RANKS[q.r][0],sp=RANKS[q.r][1];S.stats[q.st]+=sp;S.total++;
   log("Квест выполнен: «"+q.n+"» +"+xp+" опыта"+(sp?", +"+sp+" "+STATS.find(s=>s[0]===q.st)[2].toLowerCase():""));
   if(!q.rep)S.quests=S.quests.filter(x=>x!==q);gain(xp);commit();sheetMark(q.n,true)}
- else if(D.qx){snap();S.quests=S.quests.filter(x=>x.id!==D.qx);commit()}
+ else if(D.qx){const q=S.quests.find(x=>x.id===D.qx);if(!q)return;confirmSys("Удалить квест «"+q.n+"»?").then(ok=>{if(!ok)return;snap();S.quests=S.quests.filter(x=>x.id!==D.qx);commit()})}
 });
 $("undo").onclick=()=>{if(!undoSnap)return;S=merge(JSON.parse(undoSnap));undoSnap=null;$("undo").disabled=true;buildDiag();commit()};
 $("dqedit").onclick=()=>{editing=!editing;if(!editing){S.daily.done=S.daily.done&&S.daily.items.every(i=>i.c>=i.t)}commit()};
@@ -1489,6 +1511,7 @@ function hoursSum(arr){const k=today(),w=weekStart(),m=k.slice(0,8)+"01",h=a=>Ma
 const hl=t=>`<h3 style="margin:16px 0 6px;font-size:15px;color:var(--glow)">${t}</h3>`;
 function sumHTML(arr){const H=hoursSum(arr);return `<div class="rsum"><div><b>${String(H.w).replace(".",",")} ч</b><span>за неделю</span></div><div><b>${String(H.m).replace(".",",")} ч</b><span>за месяц</span></div><div><b>${H.st}</b><span>лучшая серия дней</span></div></div>`}
 let recTab="",recMore=false;
+const rdel=(st,x)=>`<td class="rdc"><button type="button" class="lnk rdel" data-rs="${st}" data-ri="${(S[st]||[]).indexOf(x)}" aria-label="Удалить запись">✕</button></td>`;
 function recRelevant(){const A=S.mentorAnswers||{},ar=A.areas||[],s=new Set(autoKinds());if(ar.includes("Тело и спорт"))["lifts","run","swim","body"].forEach(k=>s.add(k));if(ar.includes("Ум и учёба"))["lang","study","read"].forEach(k=>s.add(k));if(ar.includes("Деньги и работа"))["proj","spend"].forEach(k=>s.add(k));if(ar.includes("Творчество и хобби"))["instr","draw"].forEach(k=>s.add(k));return s}
 function recCount(k){if(k==="lifts")return (S.lifts||[]).length;if(k==="body")return (S.body||[]).length;if(k==="spend")return (S.spend||[]).length;if(k==="run")return (S.cardio||[]).filter(x=>x.kind==="run"||x.kind==="bike").length;if(k==="swim")return cOf("swim").length;if(k==="sport")return cOf("other").length;return lOf(k).length}
 const actInit=()=>{if(!S.activities)S.activities={on:availKinds(),custom:[]};S.activities.custom=S.activities.custom||[];return S.activities};
@@ -1501,21 +1524,22 @@ function drawRec(){const sec=$("recsec");if(!sec)return;sec.hidden=false;const K
  if(!K.length){$("recpick").hidden=true;$("recbody").innerHTML="";return}
  $("recpick").innerHTML=K.map(k=>`<button type="button" data-rn="${k}">${esc(recTitle(k))}</button>`).join("");
  const L=S.lifts||[],B=S.body||[],P=S.spend||[],EMPTY=`<p class="dim">Пока пусто. Записывай занятия, чтобы видеть свой рост.</p>`;let o="";
- if(recTab==="lifts"){const ex=[...new Set(L.map(x=>x.ex))];o=L.length?`<h3 style="margin:0 0 6px;font-size:15px;color:var(--glow)">Рекорды</h3><table class="rtbl"><thead><tr><th>Упражнение</th><th class="n">Лучший</th><th class="n">Дата</th></tr></thead><tbody>${ex.map(e=>{const b=liftBest(e);return `<tr><td>${esc(e)}</td><td class="n">${esc(liftTxt({...b,s:1}))}</td><td class="n">${esc(fmtD(b.d))}</td></tr>`}).join("")}</tbody></table>${hl("Последние записи")}<table class="rtbl"><tbody>${L.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(x.ex)}</td><td class="n">${esc(liftTxt(x))}</td></tr>`).join("")}</tbody></table>`:EMPTY}
- else if(recTab==="run"){const C=(S.cardio||[]).filter(x=>x.kind==="run"||x.kind==="bike");o=C.length?sumHTML(C)+hl("Рекорды")+`<table class="rtbl"><tbody>${[["run","Бег"],["bike","Велосипед"]].filter(([k])=>cOf(k).length).map(([k,n])=>{const r=cardioRecords(k);return `<tr><td>${n}</td><td class="n">лучший темп ${paceTxt(r.pace)} · самая длинная ${kgFmt(r.km)} км</td></tr>`}).join("")}</tbody></table>`+hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${x.kind==="bike"?"Велосипед":"Бег"}</td><td class="n">${kgFmt(x.km)} км · ${paceTxt(paceOf(x))}</td></tr>`).join("")}</tbody></table>`:EMPTY}
- else if(recTab==="swim"){const C=cOf("swim");o=C.length?sumHTML(C)+`<p style="margin:10px 0 0">Рекорд дистанции: <b>${cardioRecords("swim").m} м</b></p>`+hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td class="n">${x.m} м · ${x.min} мин</td></tr>`).join("")}</tbody></table>`:EMPTY}
- else if(recTab==="sport"){const C=cOf("other");o=C.length?sumHTML(C)+hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(x.sport)}</td><td class="n">${x.min} мин · ${esc(x.feel)}</td></tr>`).join("")}</tbody></table>`:EMPTY}
- else if(recTab==="body"){const last=B[B.length-1];o=B.length?`<p style="margin:0"><span class="rbig">${kgFmt(last.kg)} кг</span> <span class="dim">${esc(bodyChange()||"первый замер")}</span></p>${sparkSVG(B.slice(-8).map(x=>x.kg))}<table class="rtbl" style="margin-top:8px"><tbody>${B.slice(-8).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td class="n">${kgFmt(x.kg)} кг</td></tr>`).join("")}</tbody></table>`:EMPTY}
+ if(recTab==="lifts"){const ex=[...new Set(L.map(x=>x.ex))];o=L.length?`<h3 style="margin:0 0 6px;font-size:15px;color:var(--glow)">Рекорды</h3><table class="rtbl"><thead><tr><th>Упражнение</th><th class="n">Лучший</th><th class="n">Дата</th></tr></thead><tbody>${ex.map(e=>{const b=liftBest(e);return `<tr><td>${esc(e)}</td><td class="n">${esc(liftTxt({...b,s:1}))}</td><td class="n">${esc(fmtD(b.d))}</td></tr>`}).join("")}</tbody></table>${hl("Последние записи")}<table class="rtbl"><tbody>${L.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(x.ex)}</td><td class="n">${esc(liftTxt(x))}</td>${rdel("lifts",x)}</tr>`).join("")}</tbody></table>`:EMPTY}
+ else if(recTab==="run"){const C=(S.cardio||[]).filter(x=>x.kind==="run"||x.kind==="bike");o=C.length?sumHTML(C)+hl("Рекорды")+`<table class="rtbl"><tbody>${[["run","Бег"],["bike","Велосипед"]].filter(([k])=>cOf(k).length).map(([k,n])=>{const r=cardioRecords(k);return `<tr><td>${n}</td><td class="n">лучший темп ${paceTxt(r.pace)} · самая длинная ${kgFmt(r.km)} км</td></tr>`}).join("")}</tbody></table>`+hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${x.kind==="bike"?"Велосипед":"Бег"}</td><td class="n">${kgFmt(x.km)} км · ${paceTxt(paceOf(x))}</td>${rdel("cardio",x)}</tr>`).join("")}</tbody></table>`:EMPTY}
+ else if(recTab==="swim"){const C=cOf("swim");o=C.length?sumHTML(C)+`<p style="margin:10px 0 0">Рекорд дистанции: <b>${cardioRecords("swim").m} м</b></p>`+hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td class="n">${x.m} м · ${x.min} мин</td>${rdel("cardio",x)}</tr>`).join("")}</tbody></table>`:EMPTY}
+ else if(recTab==="sport"){const C=cOf("other");o=C.length?sumHTML(C)+hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(x.sport)}</td><td class="n">${x.min} мин · ${esc(x.feel)}</td>${rdel("cardio",x)}</tr>`).join("")}</tbody></table>`:EMPTY}
+ else if(recTab==="body"){const last=B[B.length-1];o=B.length?`<p style="margin:0"><span class="rbig">${kgFmt(last.kg)} кг</span> <span class="dim">${esc(bodyChange()||"первый замер")}</span></p>${sparkSVG(B.slice(-8).map(x=>x.kg))}<table class="rtbl" style="margin-top:8px"><tbody>${B.slice(-8).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td class="n">${kgFmt(x.kg)} кг</td>${rdel("body",x)}</tr>`).join("")}</tbody></table>`:EMPTY}
  else if(recTab==="spend"){const w=weekStart(),W=P.filter(x=>x.d>=w),by={};W.forEach(x=>{const c=x.cat||"Без категории";by[c]=(by[c]||0)+(+x.sum||0)});
-  o=P.length?`<p style="margin:0">За эту неделю: <span class="rbig">${money(weekSpend())}</span></p>${Object.keys(by).length?`<table class="rtbl" style="margin-top:8px"><tbody>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,s])=>`<tr><td>${esc(c)}</td><td class="n">${money(s)}</td></tr>`).join("")}</tbody></table>`:""}${hl("Последние записи")}<table class="rtbl"><tbody>${P.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(x.cat||"—")}</td><td class="n">${money(x.sum)}</td></tr>`).join("")}</tbody></table>`:EMPTY}
+  o=P.length?`<p style="margin:0">За эту неделю: <span class="rbig">${money(weekSpend())}</span></p>${Object.keys(by).length?`<table class="rtbl" style="margin-top:8px"><tbody>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,s])=>`<tr><td>${esc(c)}</td><td class="n">${money(s)}</td></tr>`).join("")}</tbody></table>`:""}${hl("Последние записи")}<table class="rtbl"><tbody>${P.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(x.cat||"—")}</td><td class="n">${money(x.sum)}</td>${rdel("spend",x)}</tr>`).join("")}</tbody></table>`:EMPTY}
  else if(lk(recTab)){const C=lOf(recTab);if(!C.length)o=EMPTY;else{o=sumHTML(C);if(custOf(recTab)&&custOf(recTab).mode==="num")o+=`<p style="margin:10px 0 0">Всего: <b>${C.reduce((s,x)=>s+(+x.val||0),0)}</b> ${esc(custOf(recTab).unit||"")}</p>`;const mStart=today().slice(0,8)+"01";
   if(recTab==="read"){const books=[...new Set(C.filter(x=>x.fin).map(x=>x.book))];o+=`<p style="margin:10px 0 0">Страниц за месяц: <b>${C.filter(x=>x.d>=mStart).reduce((s,x)=>s+(+x.pages||0),0)}</b></p>`+hl("Прочитано")+(books.length?`<ul class="rshelf">${books.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:`<p class="dim">Отметь «Дочитал книгу», и она встанет на полку.</p>`)}
   if(recTab==="lang")o+=`<p style="margin:10px 0 0">Всего новых слов: <b>${C.reduce((s,x)=>s+(+x.words||0),0)}</b></p>`;
   if(recTab==="instr"){const ps=[...new Set(C.map(x=>x.piece).filter(Boolean))];o+=hl("Разучено")+`<ul class="rshelf">${ps.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
   const desc=x=>[x.book,x.piece,x.subj,x.what,x.note,x.val!=null?x.val+" "+(custOf(x.kind)?.unit||""):""].filter(Boolean).join(" · ");
-  o+=hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(desc(x))}${x.fin?" ✓":""}</td><td class="n">${[x.pages?x.pages+" стр.":"",x.min?x.min+" мин":"",x.words?x.words+" сл.":"",x.bpm?x.bpm+" BPM":""].filter(Boolean).join(" · ")}</td></tr>`).join("")}</tbody></table>`}}
+  o+=hl("Последние записи")+`<table class="rtbl"><tbody>${C.slice(-10).reverse().map(x=>`<tr><td>${esc(fmtD(x.d))}</td><td>${esc(desc(x))}${x.fin?" ✓":""}</td><td class="n">${[x.pages?x.pages+" стр.":"",x.min?x.min+" мин":"",x.words?x.words+" сл.":"",x.bpm?x.bpm+" BPM":""].filter(Boolean).join(" · ")}</td>${rdel("logs",x)}</tr>`).join("")}</tbody></table>`}}
  $("recbody").innerHTML=o}
 $("recsec").addEventListener("click",e=>{
+ const rd=e.target.closest("[data-rs]");if(rd){const st=rd.dataset.rs,i=+rd.dataset.ri;confirmSys("Удалить запись?").then(ok=>{if(!ok||!Array.isArray(S[st])||!S[st][i])return;snap();S[st].splice(i,1);log("Запись удалена");commit()});return}
  const rx=e.target.closest("[data-rx]");if(rx){const k=rx.dataset.rx,A=actInit();if(recCount(k)&&!confirm("Скрыть «"+recTitle(k)+"»? Записи сохранятся."))return;A.on=A.on.filter(v=>v!==k);if(recTab===k)recTab="";save();drawRec();return}
  const ad=e.target.closest("[data-radd]");if(ad){const k=ad.dataset.radd,A=actInit();if(!A.on.includes(k))A.on.push(k);recTab=k;save();drawRec();return}
  if(e.target.id==="rmore"){recMore=true;drawRec();return}
@@ -2292,7 +2316,7 @@ function mShowPlan(){const P=M.plan,li=(arr,key,tag)=>arr.map((d,i)=>`<li><span 
   </div><div class="mnav"><button id="mchg">Хочу изменить</button><button class="r btn1" id="mok">Принимаю план</button></div>`;
  $("mbox").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.rm.split(":");if(k==="daily"&&P.daily.length<=1)return;P[k].splice(+i,1);mShowPlan()});
  const addOwn=()=>{const v=$("madd2").value.trim();if(!v)return;P.daily.push({n:v.slice(0,70),st:"vit"});mShowPlan();$("madd2")?.focus()};$("madd2b").onclick=addOwn;$("madd2").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addOwn()}};
- $("mok").onclick=()=>mApply();$("mchg").onclick=mChange;$("mbox").scrollIntoView?.()}
+ $("mok").onclick=async()=>{if(S.daily.items.length&&S.registered&&!M.ok&&!(await confirmSys("Текущие привычки заменятся новыми. Подтвердить?")))return;M.ok=false;mApply()};$("mchg").onclick=mChange;$("mbox").scrollIntoView?.()}
 function mChange(){const off=!M.hist.length;
  $("mbox").innerHTML=`<div class="who">Наставник Системы</div><h3>Что хочешь изменить и зачем?</h3>
   <p class="dim">${off?"Наставник сейчас офлайн: убери лишнее крестиками на прошлом экране или добавь свою привычку здесь.":"Напиши своими словами, я перестрою план и объясню, что поменял."}</p>
@@ -2330,7 +2354,7 @@ function drawPlan(){const P=S.plan,A=S.mentorAnswers,b=$("planbody");if(!b)retur
   <div>${P?.focus?.length?`<h3>Над чем работаешь</h3><ul>${P.focus.map(f=>`<li>${esc(f.n)}</li>`).join("")}</ul>`:""}
   ${stepsHTML()}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button id="mgoal">Изменить цель</button><button class="btn1" id="mrebuild">Пересобрать план</button></div></div></div>`;
  $("mgoal").onclick=()=>{openMentor();mQ()};
- $("mrebuild").onclick=()=>{openMentor();M.A=JSON.parse(JSON.stringify(S.mentorAnswers));mDiagnose()}}
+ $("mrebuild").onclick=async()=>{if(S.daily.items.length&&!(await confirmSys("Текущие привычки заменятся новыми. Подтвердить?")))return;openMentor();M.A=JSON.parse(JSON.stringify(S.mentorAnswers));M.ok=true;mDiagnose()}}
 
 /* ---- профили игроков на одном устройстве ---- */
 let PID="main",UID=null,DB=null,PL={list:[{pid:"main",name:"Игрок",lvl:1}]},plT=null;
@@ -2386,6 +2410,7 @@ const TRAIN_RE=/трениров|силов|кардио|бег|скакал|з�
 const trainItem=()=>S.daily.items.find(i=>i.sport&&/\d+\s*мин/.test(i.n))||S.daily.items.find(i=>TRAIN_RE.test(i.n)&&/\d+\s*мин/.test(i.n));
 const trainMin=it=>+(it.n.match(/(\d+)\s*мин/)||[])[1]||0;
 function setTrain(it,m){const old=it.n;it.n=it.n.replace(/(\d+)(\s*мин)/,m+"$2");S.hist&&Object.values(S.hist).forEach(d=>{if(d.d)d.d=d.d.map(x=>x===old?it.n:x)})}
+function confirmSys(t){return askBox(t,"","Подтвердить","Отмена")}
 function askBox(title,text,yes,no){return new Promise(res=>{const d=document.createElement("div");d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
  d.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:#000c;z-index:13;padding:16px";
  d.innerHTML=`<div class="win" style="max-width:460px;width:100%"><div class="who sysl" style="color:var(--glow);font-size:13px;margin-bottom:6px">[СИСТЕМА]</div><h3 style="margin:0 0 10px;font-size:22px;line-height:1.2"></h3><p style="margin:0 0 16px"></p>
