@@ -177,6 +177,7 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
     <div>
       <div class="lv"><div><small>Уровень</small><b id="lvl">1</b></div><div class="rank" id="rank" title="Ранг">E</div></div>
       <input id="nm" aria-label="Имя игрока" maxlength="30">
+      <button type="button" id="goalln"></button>
       <button type="button" id="nmhint" class="lnk" style="font-size:12px" hidden>нажми, чтобы вписать имя</button>
       <div class="ttl" id="ttl"></div>
       <div class="row" style="margin-top:14px"><span>Опыт</span><span id="xpt"></span></div>
@@ -438,6 +439,11 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
   <p class="dim" style="font-size:13px;margin:12px 0 0">Сложность E–S даёт от 10 до 200 опыта. Квесты ранга C и выше поднимают выбранную характеристику. Повторяющийся квест после выполнения блокируется до завтра или до следующей недели. Разовый исчезает.</p>
 </section>
 
+<section class="win" aria-label="Мой план" id="plansec">
+  <h2>Мой план</h2>
+  <div id="planbody"></div>
+</section>
+
 <section class="win" aria-label="Мои записи" id="recsec">
   <h2>Мои записи <button type="button" id="actbtn" class="actbtn">Мои занятия ⚙</button></h2>
   <div style="margin:0 0 12px"><button type="button" id="recplus" class="btn1">+ Запись</button><div id="recpick" class="recpick" hidden></div></div>
@@ -446,10 +452,7 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
   <div id="recbody"></div>
 </section>
 
-<section class="win" aria-label="Мой план" id="plansec">
-  <h2>Мой план</h2>
-  <div id="planbody"></div>
-</section>
+
 
 <style>
 #evo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 10px;position:relative}
@@ -496,6 +499,8 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
 
 <section class="win" aria-label="Лига друзей" id="leaguesec">
   <h2>Лига друзей <span class="dim" style="font-size:14px;font-weight:400;text-shadow:none" id="lgweek"></span></h2>
+  <div id="lgoff" hidden><p class="sysl" style="color:var(--glow);font-size:14px;margin:0 0 12px;line-height:1.5">[СИСТЕМА] Лига с друзьями скоро: рейтинг, кланы и соревнования появятся в версии для Telegram</p><button type="button" id="lgshare" class="btn1">Поделиться своим прогрессом</button></div>
+  <div id="lgon-wrap">
   <p class="dim" style="margin:-6px 0 12px">Рейтинг по опыту за эту неделю. Каждый понедельник счёт начинается заново.</p>
   <div class="lgtabs" role="tablist"><button type="button" role="tab" id="lgt1" aria-selected="true">Игроки</button><button type="button" role="tab" id="lgt2" aria-selected="false">Кланы</button></div>
   <label class="lgopt"><input type="checkbox" id="lgon"> Показывать мой прогресс в лиге</label>
@@ -515,6 +520,7 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
       <input id="clfind" maxlength="30" placeholder="Город, например Алматы" aria-label="Город для рейтинга">
       <ol id="clrank" class="lglist" style="margin-top:10px"></ol>
     </div>
+  </div>
   </div>
   <style>
   .lgopt{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}.lgopt input{width:22px;height:22px;accent-color:var(--glow)}
@@ -680,6 +686,27 @@ button,input,select,textarea{font-family:"Manrope",system-ui,sans-serif}
  .win h3{overflow-wrap:anywhere}
  .dqhead h2{font-size:16px;line-height:1.25}
 }
+
+/* ---- точки истории: заметнее, справа перед кнопкой ---- */
+.dqi{grid-template-columns:minmax(0,1fr) auto auto}
+.dqi>.dots{margin:0;align-self:center}
+.dots{gap:0;margin-left:8px}
+.dcell{min-width:14px;width:14px;gap:3px}
+.dl{font-size:11px;line-height:1;color:var(--dim);font-weight:400;font-family:"Manrope",system-ui,sans-serif}
+.dl.t{color:var(--glow);font-weight:500}
+.dot{width:9px;height:9px;border:1.5px solid var(--edge);background:none;box-sizing:border-box;border-radius:50%;box-shadow:none}
+.dot.y{background:var(--glow);border-color:var(--glow)}
+.dot.off{background:var(--div);border-color:var(--div)}
+.dot.t{border:2px solid var(--gold);box-shadow:none}
+.tgoal{display:inline-block;font-size:11px;line-height:1;padding:3px 6px;border:1px solid var(--gold);color:var(--gold);border-radius:10px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+@media(max-width:560px){.dot{width:9px;height:9px}.dcell{min-width:14px;width:14px}.dl{font-size:11px}.dots{gap:0;margin-left:0}}
+@media(max-width:400px){.dqi{grid-template-columns:minmax(0,1fr) auto}.dqi>.dots{grid-column:1;grid-row:2;justify-self:start;margin-top:2px}.dqi>.ctl{grid-column:2;grid-row:1/span 2;align-self:center}.dqi>.bar{grid-row:3}}
+#goalln{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:6px 0 0;min-height:0;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+#goalln .gtx{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#goalln .gtx b{color:var(--gold);font-weight:500}
+#goalln .gbar{display:block;height:4px;border-radius:2px;background:var(--div);margin-top:4px;overflow:hidden}#goalln .gbar i{display:block;height:100%;background:var(--gold)}
+.plgoal{font-family:"Unbounded",system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.25;color:var(--gold);margin:0 0 10px}
+#lgon-wrap[hidden]{display:none}
+#lgoff{padding:6px 0}#lgoff[hidden]{display:none}
 </style>
 <div id="chm" role="dialog" aria-modal="true" aria-label="Конструктор персонажа"><div class="win"><h3>Конструктор персонажа</h3>
  <div class="chgrid"><div class="c3d"><canvas id="c3dm" aria-label="Предпросмотр персонажа"></canvas><p class="c3msg" id="c3mmsg"></p></div><div class="chopt" id="chopt"></div></div>
@@ -787,7 +814,15 @@ function markUndo(name){if(S.lastMarkBy===name){S.lastMarkAt=S.markPrev||0;S.las
 const cdTxt=()=>"через "+cdLeft()+" мин";
 function cdNotice(){toast("[СИСТЕМА] Следующее задание можно отметить "+cdTxt());const l=document.getElementById("cdline");if(l){l.hidden=false;l.textContent="[СИСТЕМА] Следующее задание можно отметить через "+cdLeft()+" мин";l.classList.remove("flash");void l.offsetWidth;l.classList.add("flash")}}const restName=it=>it.n.replace(/\s*\d+\s*мин\.?$/i,"").trim();
 let dotsHead=false;const DOW2=["вс","пн","вт","ср","чт","пт","сб"];
-function dotsHTML(it){if(it.extra)return "";const k=today(),H=S.hist||{},head=dotsHead;dotsHead=false;let s="",lab=[];
+const SPH={read:"Ум и учёба",lang:"Ум и учёба",study:"Ум и учёба",proj:"Деньги и работа",spend:"Деньги и работа",lifts:"Тело и спорт",run:"Тело и спорт",swim:"Тело и спорт",sport:"Тело и спорт",body:"Тело и спорт",instr:"Творчество и хобби",draw:"Творчество и хобби",dance:"Творчество и хобби",write:"Творчество и хобби",photo:"Творчество и хобби",own:"Творчество и хобби"};
+function goalTag(it){const A=S.mentorAnswers||{},ga=(A.areas||[])[0];if(!A.goal&&!S.plan?.goal)return "";let g=/шаг к цели/i.test(it.n);if(!g&&ga){const k=typeof itemLogKind==="function"?itemLogKind(it):"";g=(k&&SPH[k]===ga)||(ga==="Тело и спорт"&&(it.sport||TRAIN_RE.test(it.n)))}return g?`<span class="tgoal">к цели</span>`:""}
+function planStart(){const d=S.plan?.date;if(!d)return null;const m=/(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(d);if(!m)return null;return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}
+function drawGoalLine(){const el=$("goalln");if(!el)return;const goal=(S.mentorAnswers?.goal||S.plan?.goal||"").trim();
+ if(!goal){el.innerHTML=`<span class="gtx"><b>Задай цель</b> · Наставник поможет разбить её на шаги</span>`;el.dataset.go="set";return}
+ const st=planStart(),k=today();let n=1;if(st){const [a,b,c]=st.split("-").map(Number),[x,y,z]=k.split("-").map(Number);n=Math.max(1,Math.round((new Date(x,y-1,z)-new Date(a,b-1,c))/864e5)+1)}
+ let p=0;const steps=S.plan?.steps;if(steps?.length)p=steps.filter(s=>s.done).length/steps.length;else if(st){const need=Math.max(1,S.daily.items.filter(i=>!i.extra).length),H=S.hist||{};let cl=0,tot=0;for(let d=st;d<=k&&tot<400;d=dayShift(d,1)){tot++;if(H[d]&&(H[d].d||[]).length>=need)cl++}p=tot?cl/tot:0}
+ el.innerHTML=`<span class="gtx">Цель: <b>${esc(goal)}</b> · день ${Math.min(n,999)} из 90</span><span class="gbar"><i style="width:${Math.round(p*100)}%"></i></span>`;el.dataset.go="plan";el.setAttribute("aria-label","Цель: "+goal+", день "+n+" из 90, прогресс "+Math.round(p*100)+"%. Открыть план")}
+function dotsHTML(it){if(it.extra)return "";const k=today(),H=S.hist||{},head=true;let s="",lab=[];
  for(let j=6;j>=0;j--){const d=dayShift(k,-j),done=(H[d]&&(H[d].d||[]).includes(it.n))||(j===0&&it.c>=it.t),off=!done&&offOn(it,d);lab.push(done?"да":off?"отдых":"нет");
   s+=`<span class="dcell">${head?`<b class="dl${j===0?" t":""}">${DOW2[new Date(d+"T12:00").getDay()]}</b>`:""}<i class="dot${done?" y":off?" off":""}${j===0?" t":""}"></i></span>`}
  return `<span class="dots${head?" hd":""}" role="button" tabindex="0" data-dots="${esc(it.n)}" aria-label="Последние 7 дней: ${lab.join(", ")}. Нажми для подробностей">${s}</span>`}
@@ -1159,16 +1194,16 @@ function render(){
  ensureTimes();if(!editing)S.daily.items.sort(byTime);const CD=cdLeft();
  $("cdline").hidden=!(CD>0&&!S.daily.done&&S.daily.items.some(x=>x.c<x.t&&!x.moved&&!offToday(x)&&!itemExempt(x)));$("cdline").textContent="[СИСТЕМА] Следующее задание можно отметить через "+CD+" мин";
  dotsHead=!editing;$("dq").innerHTML=S.daily.items.map((it,i)=>!editing&&(offToday(it)||hideTrialExtra(it))?"":editing?`<div class="dqi"><div class="ed"><input type="time" data-etm="${i}" value="${esc(it.time||"")}" aria-label="Время"><input data-en="${i}" value="${esc(it.n)}" aria-label="Название"><input type="number" min="1" data-et="${i}" value="${it.t}" aria-label="Цель"><button data-del="${i}" aria-label="Удалить пункт">✕</button>${Array.isArray(it.days)?`<span class="edays">${WEEK.map(d=>`<button type="button" data-eday="${i}" data-d="${d}" aria-pressed="${it.days.includes(d)}">${d}</button>`).join("")}</span>`:""}</div></div>`
-  :it.meas?`<div class="dqi${it.c?" ok":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${dotsHTML(it)} <span class="dim">+${HXP} опыта</span></div><div class="ctl">${it.c?`<button disabled style="border-color:var(--glow);color:var(--glow)">✓ ${esc(String(it.v))}</button>`:`<input type="number" min="0" inputmode="numeric" id="mv${i}" aria-label="Значение замера" style="width:90px"><button data-ms="${i}">Ввести</button>`}</div></div>`
-  :it.t===1?`<div class="dqi${it.c?" ok":""}${it.moved?" mv":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${dotsHTML(it)} <span class="dim">+${it.c&&it.xp?it.xp:HXP} опыта</span>${dqExtra(it,i)}</div><div class="ctl">${dqBtn(it,i,CD)}</div></div>`
-  :`<div class="dqi${it.c>=it.t?" ok":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${dotsHTML(it)} <span class="dim">[${it.c}/${it.t}]</span></div>
+  :it.meas?`<div class="dqi${it.c?" ok":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${goalTag(it)} <span class="dim">+${HXP} опыта</span></div>${dotsHTML(it)}<div class="ctl">${it.c?`<button disabled style="border-color:var(--glow);color:var(--glow)">✓ ${esc(String(it.v))}</button>`:`<input type="number" min="0" inputmode="numeric" id="mv${i}" aria-label="Значение замера" style="width:90px"><button data-ms="${i}">Ввести</button>`}</div></div>`
+  :it.t===1?`<div class="dqi${it.c?" ok":""}${it.moved?" mv":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${goalTag(it)} <span class="dim">+${it.c&&it.xp?it.xp:HXP} опыта</span>${dqExtra(it,i)}</div>${dotsHTML(it)}<div class="ctl">${dqBtn(it,i,CD)}</div></div>`
+  :`<div class="dqi${it.c>=it.t?" ok":""}"><div><span class="tm${it.dtime?" chg":""}">${esc(tEff(it))}</span><span class="nm">${esc(it.n)}</span>${goalTag(it)} <span class="dim">[${it.c}/${it.t}]</span></div>${dotsHTML(it)}
    <div class="ctl"><button data-dm="${i}" aria-label="Минус">−</button><button data-dp="${i}" data-s="1">+1</button><button data-dp="${i}" data-s="${it.t>=50?10:1}" ${it.t>=50?"":"hidden"}>+10</button>${it.c<it.t&&CD>0&&!itemExempt(it)?cdBtn(`data-df="${i}"`,"Всё",CD):`<button data-df="${i}">Всё</button>`}</div>
    <div class="bar"><i style="width:${Math.min(100,it.c/it.t*100)}%"></i></div></div>`).join("");
  $("dqreward").textContent=trialDay()?(S.daily.done?"Испытание пройдено. Награда получена: +200 опыта.":"Награда за закрытый бланк Испытания: +200 опыта."):S.daily.done?"Задание выполнено. Награда получена: +"+dayBonus(S.streak)+" опыта, +1 к выносливости.":"Награда за весь бланк: +"+dayBonus(nextStreak())+" опыта, +1 к выносливости"+(nextStreak()===1&&S.streak>1?" (серия начнётся заново)":"")+".";
  $("dqedit").textContent=editing?"Готово":"Настроить задание";$("dqadd").hidden=!editing;
  const sn=Object.fromEntries(STATS.map(s=>[s[0],s[2]]));
  $("ql").innerHTML=QL().length?QL().map(q=>`<div class="q${q.pen?" qpen":""}"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">${q.pen?"вернёт +"+q.pen+" опыта":"+"+RANKS[q.r][0]+" опыта"}${RANKS[q.r][1]?" · +"+RANKS[q.r][1]+" "+sn[q.st]:""}${q.rep==="week"?" · раз в неделю":q.rep?" · каждый день":""}</div></div>${avail(q)&&cdLeft()>0&&!questExempt(q)?cdBtn(`data-qd="${q.id}"`,q.rep==="day"?"Выполнено":"Отметить",cdLeft()):avail(q)?`<button data-qd="${q.id}">Отметить</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ ${q.rep==="week"?"Сделано":"Сегодня"}</button>`}<button class="x" data-qx="${q.id}" aria-label="Удалить квест">✕</button></div>`).join(""):`<p id="empty" class="dim">Квестов нет. Добавь первый.</p>`;
- gate();applyTheme();drawRing();try{$("nmhint").hidden=!isDefName(S.name)}catch(e){}try{const rs=S.daily.items.filter(it=>offToday(it)&&!hideTrialExtra(it)).map(restName);$("restline").hidden=!rs.length;$("restline").textContent="Сегодня отдых: "+rs.join(", ")}catch(e){}try{const s=sleepM(),th=s!=null?s-120:1260;$("tomline").hidden=!(S.tomSeen!==today()&&tKey(nowMin())>=th&&S.registered)}catch(e){}try{blTabs();const [wx,wy]=weekMarks();$("wkline").textContent=wy?weekLabel()+": "+wx+" из "+wy+" отметок":""}catch(e){}try{drawSched()}catch(e){}try{drawRec()}catch(e){}$("guestln").hidden=!(who!=="pending"&&isGuest());if($("bdon"))$("bdon").checked=S.buddy!==false;if(typeof lgTick==="function")setTimeout(lgTick,0);if($("dgoal")&&document.activeElement!==$("dgoal"))$("dgoal").value=String(S.dayGoal||50);drawRadar();drawFlame();drawPlan();drawGrid();drawQuote();drawAva();draw3D();
+ gate();applyTheme();drawRing();try{drawGoalLine()}catch(e){}try{$("nmhint").hidden=!isDefName(S.name)}catch(e){}try{const rs=S.daily.items.filter(it=>offToday(it)&&!hideTrialExtra(it)).map(restName);$("restline").hidden=!rs.length;$("restline").textContent="Сегодня отдых: "+rs.join(", ")}catch(e){}try{const s=sleepM(),th=s!=null?s-120:1260;$("tomline").hidden=!(S.tomSeen!==today()&&tKey(nowMin())>=th&&S.registered)}catch(e){}try{blTabs();const [wx,wy]=weekMarks();$("wkline").textContent=wy?weekLabel()+": "+wx+" из "+wy+" отметок":""}catch(e){}try{drawSched()}catch(e){}try{drawRec()}catch(e){}$("guestln").hidden=!(who!=="pending"&&isGuest());if($("bdon"))$("bdon").checked=S.buddy!==false;if(typeof lgTick==="function")setTimeout(lgTick,0);if($("dgoal")&&document.activeElement!==$("dgoal"))$("dgoal").value=String(S.dayGoal||50);drawRadar();drawFlame();drawPlan();drawGrid();drawQuote();drawAva();draw3D();
  const W=trialHideWeekly()?[]:S.quests.filter(q=>q.rep==="week");$("wq").previousElementSibling.hidden=trialHideWeekly();$("wq").hidden=trialHideWeekly();
  $("wq").innerHTML=W.length?W.map(q=>`<div class="q"><span class="r r${q.r}">${q.r}</span><div><div class="t">${qTitle(q)}</div><div class="s">+${q.xp||RANKS[q.r][0]} опыта</div></div>${avail(q)&&cdLeft()>0&&!questExempt(q)?cdBtn(`data-qd="${q.id}"`,"Отметить",cdLeft()):avail(q)?`<button data-qd="${q.id}">Отметить</button>`:`<button disabled style="color:var(--glow);border-color:var(--glow);opacity:.8">✓ Сделано</button>`}<span></span></div>`).join(""):`<p class="dim">Еженедельных квестов нет.</p>`;
  $("log").innerHTML=S.log.length?S.log.map(l=>`<li><time>${esc(l.t)}</time><span class="${esc(l.cls)}">${esc(l.txt)}</span></li>`).join(""):`<li class="dim">Система активирована. Ты стал игроком.</li>`;
@@ -1318,7 +1353,7 @@ function lgPeople(){const wk=weekKey0(),out=[];for(const r of LG){if(!r||typeof 
  const add=(x,id,local)=>{if(!x||typeof x.name!=="string")return;out.push({...x,on:x.on!==false,id,acc:r.id,local,owner:local?String(r.name||""):"",x:x.wk===wk?(+x.wkX||0):0})};
  if(r.on!==false||r.clan)add(r,r.id,false);(Array.isArray(r.locals)?r.locals:[]).slice(0,8).forEach(l=>l&&add(l,r.id+":"+String(l.pid||"").slice(0,40),true))}return out}
 const myId=()=>PID==="main"?UID:UID+":"+PID;
-function lgDraw(){const L=$("lglist");if(!L)return;const wk=weekKey0();$("lgweek").textContent="неделя с "+wk.split("-").reverse().slice(0,2).join(".");
+function lgDraw(){const L=$("lglist");if(!L)return;{const off=!DB&&who!=="pending";$("lgoff").hidden=!off;$("lgon-wrap").hidden=off;$("lgweek").hidden=off;if(off)return}const wk=weekKey0();$("lgweek").textContent="неделя с "+wk.split("-").reverse().slice(0,2).join(".");
  $("lgon").checked=!!S.league;$("lgon").disabled=!lgCanWrite();
  $("lgt1").setAttribute("aria-selected",lgTab===1);$("lgt2").setAttribute("aria-selected",lgTab===2);
  $("lgon").parentElement.hidden=lgTab!==1;L.hidden=lgTab!==1;$("clpane").hidden=lgTab!==2;if(lgTab!==1)$("lgcard").hidden=true;
@@ -1354,6 +1389,7 @@ function lgCardShow(r,i,rows){const C=$("lgcard"),me=rows.find(x=>x.id===myId())
  C.innerHTML=`<div class="row">${lgPet(r)}<dl><dt>Имя</dt><dd>${esc(shownName(r.name))}</dd><dt>Место</dt><dd>${i+1}</dd><dt>Уровень</dt><dd>${+r.lvl||1} · ${esc(r.stage||"")}</dd><dt>За неделю</dt><dd>${r.x} XP</dd><dt>Серия</dt><dd>${+r.streak||0} дн. (рекорд ${+r.best||0})</dd><dt>Питомец</dt><dd>${esc(r.pn||"")}${r.pn?", ":""}${esc(P.f[pt])}</dd>${cl?`<dt>Клан</dt><dd>${esc(cl.name)}, ${esc(cl.city)}</dd>`:""}${r.local?`<dt>Играет</dt><dd>на устройстве ${esc(r.owner)}</dd>`:""}</dl></div>${cmp?`<p>${cmp}</p>`:""}`;C.hidden=false}
 $("lglist").onclick=e=>{const b=e.target.closest("[data-lg]");if(!b)return;lgOpen=lgOpen===b.dataset.lg?null:b.dataset.lg;if(!lgOpen){$("lgcard").hidden=true;return}lgDraw()};
 $("lgon").onchange=e=>{S.league=e.target.checked;commit();lgPush()};
+$("lgshare").onclick=()=>shareCard();
 $("lgt1").onclick=()=>{lgTab=1;lgDraw()};$("lgt2").onclick=()=>{lgTab=2;lgDraw()};
 $("clfind").oninput=()=>{clCity=$("clfind").value;lgDraw()};
 $("clmake").onclick=()=>{if(!lgCanWrite()){toast("Нужен вход в аккаунт");return}const n=$("clname").value.trim().replace(/\s+/g," ").slice(0,24),c=cityNice($("clcity").value);
@@ -1644,6 +1680,7 @@ const HIC={"Окно статуса":'<circle cx="12" cy="8" r="4"/><path d="M4 
  "Лига друзей":'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/>',
  "Журнал":'<path d="M7 4h11a2 2 0 0 1 0 4h-1v10a2 2 0 0 1-2 2H6a2 2 0 0 1 0-4h1z"/><path d="M7 16V4M10 11h4M10 14h4"/>'};
 document.querySelectorAll("section.win[aria-label]").forEach(s=>{const ic=HIC[s.getAttribute("aria-label")],h2=s.querySelector("h2");if(ic&&h2&&!h2.querySelector(".hic"))h2.insertAdjacentHTML("afterbegin",`<svg class="hic" viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`)});
+$("goalln").onclick=()=>{if($("goalln").dataset.go==="set"){openMentor();return}$("plansec").scrollIntoView({behavior:"smooth",block:"start"})};
 $("nmhint").onclick=()=>{const n=$("nm");if(isDefName(n.value))n.value="";n.focus()};
 function nameBox(){if(document.getElementById("nmdlg"))return;const d=document.createElement("div");d.id="nmdlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Как к тебе обращаться?");
  d.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:#000c;z-index:13;padding:16px";
@@ -2347,13 +2384,13 @@ function drawPlan(){const P=S.plan,A=S.mentorAnswers,b=$("planbody");if(!b)retur
  if(!A){b.innerHTML=`<div class="cta"><p>Ответь на несколько вопросов Наставника (около минуты): он разберёт, над чем тебе работать, и соберёт личный план.</p><button class="btn1" id="mopen">Собрать план</button></div>`;b.insertAdjacentHTML("beforeend",stepsHTML());$("mopen").onclick=()=>openMentor();return}
  const goal=A.goal||P?.goal||"",areas=Array.isArray(A.areas)?A.areas:[],mode=A.mode||"",tm=A.trainMin?`, тренировка ${A.trainMin} мин`:"";
  b.innerHTML=`<div class="pl"><div>
-   <h3>Цель</h3><p style="margin:0 0 12px">${goal?esc(goal):`<span class="dim">не указана</span>`}</p>
+   <p class="plgoal">${goal?esc(goal):`<span class="dim">Цель не указана</span>`}</p>${stepsHTML()||(goal?`<p style="margin:0 0 12px"><button type="button" id="mksteps">Разбить цель на 3 шага</button></p>`:"")}
    <h3>Сферы</h3><p style="margin:0 0 12px">${areas.length?areas.map(esc).join(", "):`<span class="dim">не выбраны</span>`}</p>
    <h3>Нагрузка</h3><p style="margin:0 0 12px">${mode?esc(mode)+(A.extra?" (+1 привычка)":"")+esc(tm):`<span class="dim">ещё не назначена</span>`}</p>
    <p class="dim" style="font-size:13px;margin:0">${P?.date?"План от "+esc(P.date):"План ещё не собран"}</p></div>
   <div>${P?.focus?.length?`<h3>Над чем работаешь</h3><ul>${P.focus.map(f=>`<li>${esc(f.n)}</li>`).join("")}</ul>`:""}
-  ${stepsHTML()}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button id="mgoal">Изменить цель</button><button class="btn1" id="mrebuild">Пересобрать план</button></div></div></div>`;
- $("mgoal").onclick=()=>{openMentor();mQ()};
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button id="mgoal">Изменить цель</button><button class="btn1" id="mrebuild">Пересобрать план</button></div></div></div>`;
+ $("mgoal").onclick=()=>{openMentor();mQ()};if($("mksteps"))$("mksteps").onclick=()=>recBox("steps",null);
  $("mrebuild").onclick=async()=>{if(S.daily.items.length&&!(await confirmSys("Текущие привычки заменятся новыми. Подтвердить?")))return;openMentor();M.A=JSON.parse(JSON.stringify(S.mentorAnswers));M.ok=true;mDiagnose()}}
 
 /* ---- профили игроков на одном устройстве ---- */
