@@ -173,7 +173,7 @@ button.cdwait{opacity:.55;border-style:dashed}button.cdwait:hover{opacity:.8}
 <section class="win" aria-label="Окно статуса">
   <h2>Статус</h2>
   <div id="status">
-    <div id="avwrap"><div class="avtabs" role="tablist"><button role="tab" id="tabph" aria-selected="true">Фото</button><button role="tab" id="tab3d" aria-selected="false">3D-персонаж</button></div><div id="c3dbox" class="c3d" hidden><canvas id="c3d" aria-label="3D-персонаж, можно вращать пальцем"></canvas><p class="c3msg" id="c3msg"></p></div><img id="ava" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Crect width='300' height='400' fill='%23071226'/%3E%3Ccircle cx='150' cy='150' r='62' fill='none' stroke='%234fd1ff' stroke-width='6'/%3E%3Cpath d='M50 380c0-80 45-130 100-130s100 50 100 130' fill='none' stroke='%234fd1ff' stroke-width='6'/%3E%3Ctext x='150' y='172' text-anchor='middle' font-family='sans-serif' font-size='64' font-weight='700' fill='%234fd1ff'%3E%3F%3C/text%3E%3C/svg%3E" alt="Аватар игрока" width="600" height="800"><button id="avbtn">Сменить фото</button><button id="chbtn" hidden>Настроить персонажа</button><p id="c3next" class="dim" style="font-size:13px;margin:0;text-align:center;max-width:280px" hidden></p></div>
+    <div id="avwrap"><div class="avtabs" role="tablist"><button role="tab" id="tabph" aria-selected="true">Фото</button><button role="tab" id="tab3d" aria-selected="false">3D-персонаж</button></div><div id="c3dbox" class="c3d" hidden><canvas id="c3d" aria-label="3D-персонаж, можно вращать пальцем"></canvas><p class="c3msg" id="c3msg"></p></div><img id="ava" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Crect width='300' height='400' fill='%23071226'/%3E%3Ccircle cx='150' cy='150' r='62' fill='none' stroke='%234fd1ff' stroke-width='6'/%3E%3Cpath d='M50 380c0-80 45-130 100-130s100 50 100 130' fill='none' stroke='%234fd1ff' stroke-width='6'/%3E%3Ctext x='150' y='172' text-anchor='middle' font-family='sans-serif' font-size='64' font-weight='700' fill='%234fd1ff'%3E%3F%3C/text%3E%3C/svg%3E" alt="Аватар игрока" width="600" height="800"><button id="avbtn">Сменить фото</button><button id="chbtn" hidden>Настроить персонажа</button><p id="c3next" class="dim" style="font-size:13px;margin:0;text-align:center;max-width:280px;display:flex;align-items:center;justify-content:center;gap:8px" hidden></p></div>
     <div>
       <div class="lv"><div><small>Уровень</small><b id="lvl">1</b></div><div class="rank" id="rank" title="Ранг">E</div></div>
       <input id="nm" aria-label="Имя игрока" maxlength="30">
@@ -708,6 +708,10 @@ button,input,select,textarea{font-family:"Manrope",system-ui,sans-serif}
 #lgon-wrap[hidden]{display:none}
 #lgoff{padding:6px 0}#lgoff[hidden]{display:none}
 .dot.fu{border:1.5px dashed var(--edge);background:none;opacity:.55}
+
+.evsil{flex:none}
+@media(max-width:560px){#status:not(.big).m3d #c3dbox{display:block!important;width:72px;max-width:72px;height:96px;border-width:2px;cursor:pointer;box-shadow:0 0 10px currentColor}#status:not(.big).m3d #ava{display:none!important}#status:not(.big).m3d .c3msg{display:none}}
+.gymck{border-color:var(--gold);color:var(--gold)}
 </style>
 <div id="chm" role="dialog" aria-modal="true" aria-label="Конструктор персонажа"><div class="win"><h3>Конструктор персонажа</h3>
  <div class="chgrid"><div class="c3d"><canvas id="c3dm" aria-label="Предпросмотр персонажа"></canvas><p class="c3msg" id="c3mmsg"></p></div><div class="chopt" id="chopt"></div></div>
@@ -872,19 +876,37 @@ function offerLog(it,min){const k=itemLogKind(it);if(!k||k==="body"||k==="spend"
  const ok=await askBox("Записать, что делал?","«"+it.n+"» засчитано. Запиши в «Мои записи», чтобы видеть рост.","Записать","Не сейчас");if(!ok)return;
  if(lk(k))logBox(k,null,{min});else recBox(k==="lifts"?"lifts":k,null)},1300)}
 function cdBtn(attrs,label,left){return `<span class="cdwrap"><button ${attrs} class="cdwait" aria-describedby="cdline">${label}</button><small>через ${left} мин</small></span>`}
+let gymOK=false;
+(async()=>{try{if(!navigator.geolocation||window.claude||/claude(usercontent)?\.(ai|com)$/.test(location.hostname))return;
+ const pp=document.permissionsPolicy||document.featurePolicy;if(pp?.allowsFeature&&!pp.allowsFeature("geolocation"))return;
+ if(navigator.permissions?.query){const st=await navigator.permissions.query({name:"geolocation"});if(st.state==="denied")return;st.onchange=()=>{gymOK=st.state!=="denied";try{render()}catch(e){}}}
+ gymOK=true;setTimeout(()=>{try{render()}catch(e){}},0)}catch(e){}})();
+const gymItem=it=>!!it&&(it.sport==="gym"||it.sport==="swim"||(it.sport==="other"&&!/домашн|дома|йог|растяж/i.test(it.n)))&&it.t===1&&!it.extra;
+const geoDist=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),s=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
+const geoHere=()=>new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),rej,{enableHighAccuracy:true,timeout:15000,maximumAge:60000}));
+function gymMark(i,bonus){const t=document.createElement("button");t.dataset.dt=String(i);if(bonus)t.dataset.gymb="1";t.hidden=true;document.body.append(t);try{t.click()}finally{t.remove()}}
+async function gymCheck(i){const it=S.daily.items[i];if(!it||it.c)return;if(cdBlocked(itemExempt(it))){cdNotice();return}
+ let here;toast("[СИСТЕМА] Определяю место…");
+ try{here=await geoHere()}catch(e){if(e&&e.code===1){gymOK=false;render();toast("Доступ к геолокации запрещён. Отмечай как обычно.")}else toast("Не удалось определить место. Попробуй ещё раз или отметь как обычно.");return}
+ if(!S.gym){if(!(await askBox("Запомнить это место как мой зал?","Место хранится только на твоём телефоне. Дальше отметка здесь даёт +50% опыта.","Запомнить","Отмена")))return;
+  S.gym={lat:+here.lat.toFixed(5),lng:+here.lng.toFixed(5)};save();gymMark(i,true);return}
+ if(geoDist(S.gym,here)<=300){gymMark(i,true);return}
+ const r=await askBox("Ты не в своём зале. Отметить как обычно?","Если ты сменил зал, его можно запомнить заново.","Отметить как обычно","Отмена");if(r)gymMark(i,false)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gymck]");if(b){e.preventDefault();gymCheck(+b.dataset.gymck)}});
 function dqBtn(it,i,CD){if(it.moved)return `<button data-unmove="${i}">Вернуть</button>`;
  if(it.c)return `<button data-dt="${i}" aria-pressed="true" style="border-color:var(--glow);color:var(--glow)">✓ Сделано</button>`;
  const wait=CD>0&&!itemExempt(it),d=tmDur(it);
  if(!d)return wait?cdBtn(`data-dt="${i}" aria-pressed="false"`,"Отметить",CD):`<button data-dt="${i}" aria-pressed="false">Отметить</button>`;
  const T=S.timer;if(T&&T.n===it.n)return `<span class="tmr" data-tmr>${mmss(tmLeft())}</span><button data-tpause="${i}">${T.start?"Пауза":"Дальше"}</button><button data-tstop="${i}" aria-label="Остановить таймер">✕</button>`;
- return `<button data-tst="${i}" ${T?"disabled title=\"Уже идёт другой таймер\"":""}>Старт</button>`}
-function dqExtra(it,i){if(it.moved)return `<br><small class="dim">Перенесено на завтра</small>`;if(it.c)return "";const bits=[];
+ return (gymOK&&gymItem(it)?`<button type="button" class="gymck" data-gymck="${i}" title="Место хранится только на твоём телефоне">Я в зале</button>`:"")+`<button data-tst="${i}" ${T?"disabled title=\"Уже идёт другой таймер\"":""}>Старт</button>`}
+function dqExtra(it,i){if(it.moved)return `<br><small class="dim">Перенесено на завтра</small>`;if(it.c)return it.gym?`<br><small style="color:var(--gold)">Отметка в зале ✓</small>`:"";const bits=[];
  if(tmDur(it)&&!(S.timer&&S.timer.n===it.n)&&!(cdLeft()>0&&!itemExempt(it)))bits.push(`<button type="button" class="lnk" data-dt="${i}" data-half="1">Отметить без таймера (50% опыта)</button>`);
  if(canMove()&&!S.daily.done&&!S.daily.items.some(x=>x.moved))bits.push(`<button type="button" class="lnk" data-move="${i}">Перенести на завтра</button>`);
  return bits.length?`<br><small class="dqlinks">${bits.join(" · ")}</small>`:""}
 function qTitle(q){if(q.secret){const d=new Date(q.exp);return `${esc(q.n)} <span class="cltag" style="color:var(--gold)">· секретный, до ${d.getDate()}.${String(d.getMonth()+1).padStart(2,"0")} ${hhmm(d)} · +100</span>`}return /рабоч\S* вес|силов|тренировк\S* в зале/i.test(q.n)?`<button type="button" class="lnk qopen" data-diary="1" style="color:inherit;text-decoration:none;font-weight:600">${esc(q.n)}</button> <button type="button" class="lnk" data-diary="1" style="font-size:12px;font-weight:400">открыть дневник</button>`:esc(q.n)}function QL(){return trialHideWeekly()?S.quests.filter(q=>q.rep!=="week"):S.quests}let petAnimT=0,petCur="";
+const BODYU=[[3,"Светящиеся линии"],[7,"Плащ"],[15,"Аура"],[30,"Крылья"]];
 const UNL=[[3,"Подиум"],[7,"Уличный фонарь"],[10,"Дом"],[15,"Дерево"],[20,"Машина"],[25,"Мотоцикл"],[35,"Особняк"],[45,"Спорткар"]];
-let C3=null,C3M=null,chEdit=null,c3key="";
+let C3=null,C3M=null,chEdit=null,c3key="",evoPend=null,C3E=null;
 const THEMES={blue:["Синий",193,218],red:["Красный",356,350],yellow:["Жёлтый",48,38],green:["Зелёный",140,152],pink:["Розовый",318,328]};
 let themeNow="";
 function applyTheme(){const t=THEMES[S.theme]?S.theme:"blue";if(t===themeNow)return;themeNow=t;const [,a,b]=THEMES[t],st=document.documentElement.style;
@@ -1140,7 +1162,7 @@ let LSK="sl-system",isOwner=false,who="pending";const SIL=document.getElementByI
 
 function log(txt,cls=""){const d=new Date();S.log.unshift({t:d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}),txt,cls});S.log=S.log.slice(0,60)}
 function save(){if(who==="pending")return;try{localStorage.setItem(lsKey(PID),JSON.stringify(S))}catch(e){}plSync();
- if(ref&&dbReady){clearTimeout(t);t=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(S))).catch(()=>{$("sync").textContent="Прогресс сохраняется только в этом браузере: аккаунт не даёт сохранять его на сервере."}),600)}}
+ if(ref&&dbReady){clearTimeout(t);t=setTimeout(()=>ref.set((({gym,...o})=>JSON.parse(JSON.stringify(o)))(S)).catch(()=>{$("sync").textContent="Прогресс сохраняется только в этом браузере: аккаунт не даёт сохранять его на сервере."}),600)}}
 function lgTick(){try{lgStart();lgPush();lgDraw()}catch(e){}}
 function snap(){undoSnap=JSON.stringify(S);$("undo").disabled=false}
 
@@ -1161,9 +1183,10 @@ function rollover(){const k=today();if(S.daily.date===k)return;
 function gain(xp,raw){if(!raw&&xp>0)xp=Math.round(xp*(1+intPct()/100));const lv0=S.lvl;S.xp+=xp;dayAdd(xp);let ups=0;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.pts+=5;ups++}
  if(!ups)return;log("Уровень повышен до "+S.lvl+". Получено очков: "+ups*5+". "+(S.flameName||"Напарник")+": «"+PETS[S.pet?.sp||"cat"].snd+" "+CHEERS[Math.floor(Math.random()*CHEERS.length)]+"»","g");
  let evo=null;while(S.stage<stageOf(S.lvl)){S.stage++;evo=STAGES[S.stage];STATS.forEach(([k])=>S.stats[k]+=EVO_BONUS);log("Новая ступень: «"+evo.n+"». Все характеристики +"+EVO_BONUS,"g")}
- let petMsg="";const tA=0,tB=0;const newU=S.lvl<10?[]:UNL.filter(u=>(lv0<10?0:lv0)<u[0]&&S.lvl>=u[0]).map(u=>u[1]);if(newU.length){log("Открыто для персонажа: "+newU.join(", ")+"!","g")}const FU=[[3,"таблица привычек"],[5,"замеры"],[10,"3D-персонаж"]].filter(u=>lv0<u[0]&&S.lvl>=u[0]).map(u=>u[1]);if(FU.length)log("Система открыла: "+FU.join(", "),"g");
+ let petMsg="";const tA=0,tB=0;const newU=evoAll().filter(u=>lv0<u[0]&&S.lvl>=u[0]).map(u=>u[1]);if(newU.length)evoPend=newU;if(newU.length){log("Открыто для персонажа: "+newU.join(", ")+"!","g")}const FU=[[3,"таблица привычек"],[5,"замеры"]].filter(u=>lv0<u[0]&&S.lvl>=u[0]).map(u=>u[1]);if(FU.length)log("Система открыла: "+FU.join(", "),"g");
  if(tB>tA){const sp0=S.pet?.sp||"cat",P=PETS[sp0],nm=S.flameName||"Напарник";if(P.f[tB]!==P.f[tA]){petMsg=sp0==="dragon"&&tB===2?"Из яйца вылупился дракончик "+nm+"!":sp0==="parrot"&&tB===1?"Из яйца вылупился попугай "+nm+"!":nm+" вырос: теперь это «"+P.f[tB]+"»!";log(petMsg,"g")}petKey=""}
  if(!evo&&!petMsg&&$("lvup").classList.contains("on")&&$("lvup").classList.contains("evo"))return;
+ if(document.getElementById("evodlg"))evoPend=null;
  $("lvh").textContent=evo?"Новая ступень!":petMsg?"Превращение!":"Уровень повышен!";
  $("lvp").textContent=evo?"Ты стал «"+evo.n+"». "+evo.d+" Все характеристики +"+EVO_BONUS+". Уровень "+S.lvl+", доступно очков: "+S.pts+".":"Уровень "+S.lvl+" · ранг "+rankOf(S.lvl)+". Доступно очков характеристик: "+S.pts+".";
  if(petMsg)$("lvp").textContent=petMsg+" "+$("lvp").textContent;if(newU.length)$("lvp").textContent+=" Открыто для персонажа: "+newU.join(", ")+".";if(FU.length)$("lvp").textContent+=" Система открыла: "+FU.join(", ")+".";$("lvup").classList.toggle("evo",!!(evo||petMsg));$("lvup").classList.add("on");$("lvok").focus()}
@@ -1212,7 +1235,7 @@ function render(){
 }
 function commit(){save();render()}
 const GATE=[["diagsec",5]];
-function gate(){GATE.forEach(([id,l])=>{const e=$(id);if(e)e.hidden=S.lvl<l});const lock3=S.lvl<10,tb=document.querySelector(".avtabs");if(tb)tb.style.display=lock3?"none":"";if(lock3&&S.avView==="3d")S.avView="ph"}
+function gate(){GATE.forEach(([id,l])=>{const e=$(id);if(e)e.hidden=S.lvl<l});const tb=document.querySelector(".avtabs");if(tb)tb.style.display=""}
 
 const fmt=v=>v>=1000?(Math.round(v/100)/10)+"k":String(Math.round(v*10)/10);
 const niceMax=v=>{if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));return [1,1.5,2,2.5,3,4,5,6,8,10].map(m=>m*p).find(m=>m>=v)};
@@ -1304,8 +1327,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(D.ms!=null){rollover();const it=S.daily.items[D.ms],v=$("mv"+D.ms)?.value;if(v===""||v==null||isNaN(+v)){toast("Введи число");return}snap();it.v=+v;it.c=1;it.doneAt=hhmm();petReact("hop");
   if(S.trial&&S.trial.stage==="active"){S.trial.meas=+v;S.trial.measKind=it.meas}toast("+"+HXP+" опыта");log("Замер: «"+it.n.replace(/ — введи число/,"")+"» = "+it.v);gain(HXP);checkDaily();commit()}
  else if(D.dt!=null){rollover();const it=S.daily.items[D.dt];
-  if(!it.c){const ex=itemExempt(it);if(cdBlocked(ex)){cdNotice();return}const amt=D.half==="1"?Math.ceil(HXP/2):HXP;if(S.timer&&S.timer.n===it.n)S.timer=null;snap();it.c=1;it.doneAt=hhmm();markStart(it.n,ex);petReact("hop");it.xp=Math.round(amt*(1+intPct()/100));toast("+"+it.xp+" опыта");log("Привычка: «"+it.n+"» +"+it.xp+" опыта"+(D.half==="1"?" (без таймера)":""));checkDaily();gain(amt);commit();sheetMark(it.n,true)}
-  else if(!S.daily.done){snap();it.c=0;delete it.doneAt;markUndo(it.n);petReact("shake");loseXP(it.xp||HXP);delete it.xp;commit();sheetMark(it.n,false)}}
+  if(!it.c){const ex=itemExempt(it);if(cdBlocked(ex)){cdNotice();return}const gb=D.gymb==="1",amt=gb?Math.round(HXP*1.5):D.half==="1"?Math.ceil(HXP/2):HXP;if(S.timer&&S.timer.n===it.n)S.timer=null;snap();it.c=1;if(gb)it.gym=1;it.doneAt=hhmm();markStart(it.n,ex);petReact("hop");it.xp=Math.round(amt*(1+intPct()/100));toast("+"+it.xp+" опыта");log("Привычка: «"+it.n+"» +"+it.xp+" опыта"+(gb?" · Отметка в зале ✓":D.half==="1"?" (без таймера)":""));checkDaily();gain(amt);commit();sheetMark(it.n,true)}
+  else if(!S.daily.done){snap();it.c=0;delete it.doneAt;delete it.gym;markUndo(it.n);petReact("shake");loseXP(it.xp||HXP);delete it.xp;commit();sheetMark(it.n,false)}}
  else if(D.dm!=null){const it=S.daily.items[D.dm];if(it.c>0&&!S.daily.done){snap();const was=it.c>=it.t;it.c--;if(was&&it.c<it.t){delete it.doneAt;markUndo(it.n);loseXP(HXP);sheetMark(it.n,false)}commit()}}
  else if(D.df!=null){rollover();const it=S.daily.items[D.df],was=it.c>=it.t,ex=itemExempt(it);if(!was&&cdBlocked(ex)){cdNotice();return}snap();it.c=it.t;if(!was){it.doneAt=hhmm();markStart(it.n,ex);petReact("hop");toast("+"+HXP+" опыта");log("Привычка: «"+it.n+"» +"+HXP+" опыта");gain(HXP)}checkDaily();commit();sheetMark(it.n,true)}
  else if(D.del!=null){S.daily.items.splice(D.del,1);commit()}
@@ -1693,7 +1716,7 @@ function nameBox(){if(document.getElementById("nmdlg"))return;const d=document.c
 let nmTry=0;function nameNudge(){if(!isDefName(S.name)||S.nameSkip||!(S.registered||S.mentorSkip))return;if(document.querySelector("#mentor.on,#petm.on,#lvup.on,#bkdlg,#zdlg,#rhdlg,#spdlg,#actdlg,#recdlg,.ask.on")){if(++nmTry<30)setTimeout(nameNudge,4000);return}nameBox()}
 $("dgoal").onchange=e=>{S.dayGoal=+e.target.value;commit()};
 $("qnext").onclick=()=>{qShift++;drawQuote()};
-function bkMake(){const {avatar,...rest}=S;return "SYS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}
+function bkMake(){const {avatar,gym,...rest}=S;return "SYS1:"+btoa(unescape(encodeURIComponent(JSON.stringify(rest))))}
 function bkRestore(v){v=String(v||"").trim();if(!v.startsWith("SYS1:"))return false;try{const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!o||typeof o!=="object")return false;const av=S.avatar;snap();S=merge(o);if(av)S.avatar=av;rollover();backfill();buildDiag();commit();$("undo").disabled=false;return true}catch(e){return false}}
 function isGuest(){return !dbReady}
 function saveBox(){if(document.getElementById("bkdlg"))return;const d=document.createElement("div");d.id="bkdlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Сохрани прогресс");
@@ -1712,8 +1735,8 @@ $("bkcopy").onclick=async()=>{const code=bkMake();$("bkcode").value=code;
  try{await navigator.clipboard.writeText(code);$("bkmsg").textContent="Код скопирован. Сохрани его в заметках (фото в код не входит)."}catch(e){$("bkcode").select();$("bkmsg").textContent="Выдели код в поле и скопируй вручную."}};
 $("bkload").onclick=()=>{$("bkmsg").textContent=bkRestore($("bkcode").value)?"Прогресс восстановлен. Отменить можно кнопкой «Отменить последнее».":"Код не подходит. Проверь, что скопирован целиком."};
 $("guestbk").onclick=saveBox;
-$("lvok").onclick=()=>$("lvup").classList.remove("on");
-addEventListener("keydown",e=>{if(e.key==="Escape")$("lvup").classList.remove("on")});
+$("lvok").onclick=()=>{$("lvup").classList.remove("on");evoShow()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("lvup").classList.contains("on")){$("lvup").classList.remove("on");evoShow()}});
 
 /* ---- таблица привычек: история отметок по дням, хранится в самом приложении ---- */
 function sheetMark(name,val){const k=today();S.hist=S.hist||{};const day=S.hist[k]=S.hist[k]||{d:[],w:[]};
@@ -1870,7 +1893,7 @@ function makeChar(canvas,msgEl){const T=THREE;let r;try{r=new T.WebGLRenderer({c
     else if(sv==="tech"){mk(new T.CylinderGeometry(.11*w,.12*w,.2,16),toon(cf.shoe),kn,[0,-.38,0]);mk(sph(.1),toon(cf.shoe),kn,[0,-.48,.06],[1.05*w,.4,1.65]);mk(sph(.1),dark,kn,[0,-.515,.06],[1.1*w,.18,1.7],null,0);mk(new T.TorusGeometry(.115*w,.012,6,18),toon(cf.shoeA),kn,[0,-.33,0],null,[Math.PI/2,0,0],0)}
     else{mk(sph(.1),white,kn,[0,-.5,.06],[1.05*w,.32,1.75]);mk(sph(.095),toon(cf.shoe),kn,[0,-.455,.04],[.95*w,.5,1.55]);mk(new T.BoxGeometry(.02,.06,.16),toon(cf.shoeA),kn,[s*.085*w,-.46,.06],null,null,0);mk(sph(.05),toon(cf.shoeA),kn,[0,-.45,-.08],[1,1,.8],null,0)}}
    else{mk(cap(.082*w,.3),suit,kn,[0,-.21,0]);mk(new T.CylinderGeometry(.09*w,.095*w,.1,14),acc,kn,[0,-.36,0],null,null,1.04);mk(sph(.1),dark,kn,[0,-.46,.06],[.95*w,.55,1.6])}
-   if(stg>=2&&!st)mk(new T.BoxGeometry(.026,.36,.026),gl,kn,[s*.075*w,-.2,.03],null,null,0);if(stg>=2&&st)mk(new T.BoxGeometry(.18*w,.012,.26),gl,kn,[0,-.535,.05],null,null,0)}
+   if(LV>=3&&!st)mk(new T.BoxGeometry(.026,.36,.026),gl,kn,[s*.075*w,-.2,.03],null,null,0);if(LV>=3&&st)mk(new T.BoxGeometry(.18*w,.012,.26),gl,kn,[0,-.535,.05],null,null,0)}
   // spine + torso
   const sp=grp(B,[0,.02,0]);A.sp=sp;
   const prof=f?[[.17,0],[.14,.1],[.15,.2],[.19,.34],[.2,.42],[.19,.52],[.13,.6],[.07,.63]]:[[.18,0],[.17,.1],[.2,.24],[.24,.38],[.26,.48],[.24,.56],[.14,.62],[.07,.64]];
@@ -1899,11 +1922,11 @@ function makeChar(canvas,msgEl){const T=THREE;let r;try{r=new T.WebGLRenderer({c
    if(cf.bag==="yes"){mk(new T.BoxGeometry(.3*w,.36,.14),toon(0x1b1c22),sp,[0,.32,-.27],null,null);mk(new T.BoxGeometry(.24*w,.1,.06),toon(0x26272e),sp,[0,.22,-.36]);
     for(const s of[-1,1])for(const yy of[.52,.4,.28,.16]){const xx=s*(yy>.45?.12:.13)*w,zf=Math.sqrt(Math.max(0,1-(xx/(pr.find(q=>q[1]>=yy)?.[0]||.2))**2))*zz(yy);mk(new T.BoxGeometry(.045,.13,.02),toon(0x1b1c22),sp,[xx,yy,zf+(jk?.04:.008)],null,[-.1,0,0],0)}}
    if(cf.phones==="yes"){const hp=toon(0x15161c);mk(new T.TorusGeometry(.12,.016,8,24,Math.PI*1.3),hp,sp,[0,.66,.02],[1,1,1],[Math.PI/2.1,0,Math.PI*.85]);
-    for(const s of[-1,1]){mk(new T.CylinderGeometry(.06,.06,.04,18),hp,sp,[s*.11,.61,.09],null,[0,0,Math.PI/2+s*.3]);if(stg>=2)mk(new T.CylinderGeometry(.03,.03,.042,12),gl,sp,[s*.13,.615,.1],null,[0,0,Math.PI/2+s*.3],0)}}}
+    for(const s of[-1,1]){mk(new T.CylinderGeometry(.06,.06,.04,18),hp,sp,[s*.11,.61,.09],null,[0,0,Math.PI/2+s*.3]);if(LV>=3)mk(new T.CylinderGeometry(.03,.03,.042,12),gl,sp,[s*.13,.615,.1],null,[0,0,Math.PI/2+s*.3],0)}}}
   if(!st){mk(new T.CircleGeometry(es*.62,32),new T.MeshBasicMaterial({color:new T.Color(cf.suit).multiplyScalar(.6)}),sp,[0,ey,ez-.004],null,[-.12,0,0],0);
   const emb=new T.Mesh(new T.PlaneGeometry(es,es),new T.MeshBasicMaterial({map:embTex(cf.emb,cf.acc,(name||"S").trim().charAt(0).toUpperCase()||"S"),transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
   emb.position.set(0,ey,ez);emb.rotation.x=-.12;sp.add(emb)}
-  if(stg>=2&&!st)for(const s of[-1,1])mk(new T.BoxGeometry(.024,.4,.024),gl,sp,[s*.13*w,.3,zAt(.3)-.01],null,[0,0,s*.1],0);
+  if(LV>=3&&!st)for(const s of[-1,1])mk(new T.BoxGeometry(.024,.4,.024),gl,sp,[s*.13*w,.3,zAt(.3)-.01],null,[0,0,s*.1],0);
   // arms
   const shX=(f?.25:.3)*w,shY=f?.53:.55;
   const aw=st?(jk&&sv!=="tech"?(sv==="street"?1.45:1.28):sv==="business"?1.08:1.15):1,skinArm=tee;
@@ -1952,13 +1975,13 @@ function makeChar(canvas,msgEl){const T=THREE;let r;try{r=new T.WebGLRenderer({c
     [.06,.058,.052,.044,.034,.022].forEach((rr,k)=>{const g=par;mk(cap(rr,.07),hair,g,[0,-.065,0]);A.ponySegs.push(g);const nx=grp(g,[0,-.12,0]);par=nx});
     mk(new T.ConeGeometry(.024,.08,6),hair,par,[0,-.03,0],null,[Math.PI,0,0])}
    if(hs==="bun"){HC(new T.BoxGeometry(.34,.07,.12),[0,.14,.15],null,[.55,0,0]);HC(sph(.1),[0,.22,-.12])}}
-  // cape 20+
-  if(stg>=4){const g=new T.PlaneGeometry(.7*w,1.2,6,12);const m=new T.Mesh(g,new T.MeshToonMaterial({color:cf.acc,gradientMap:gm,side:T.DoubleSide}));m.position.set(0,-.05,-.2);sp.add(m);A.cape=m;A.capeBase=g.attributes.position.array.slice()}
-  // aura 35+
-  if(stg>=7){const n=110,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,rr=.7+Math.random()*.35;pos[i*3]=Math.cos(a)*rr;pos[i*3+1]=Math.random()*2.3;pos[i*3+2]=Math.sin(a)*rr}
+  // cape 7+
+   if(LV>=7){const g=new T.PlaneGeometry(.7*w,1.2,6,12);const m=new T.Mesh(g,new T.MeshToonMaterial({color:cf.acc,gradientMap:gm,side:T.DoubleSide}));m.position.set(0,-.05,-.2);sp.add(m);A.cape=m;A.capeBase=g.attributes.position.array.slice()}
+  // aura 15+
+   if(LV>=15){const n=110,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,rr=.7+Math.random()*.35;pos[i*3]=Math.cos(a)*rr;pos[i*3+1]=Math.random()*2.3;pos[i*3+2]=Math.sin(a)*rr}
    const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(pos,3));A.aura=new T.Points(g,new T.PointsMaterial({color:new T.Color(glow),size:.06,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}));root.add(A.aura)}
-  // wings 50+
-  if(stg>=10){const tx=wingTex(glow);for(const s of[-1,1]){const m=new T.Mesh(new T.PlaneGeometry(1.25,1.25),new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));m.position.set(s*.6,.62,-.3);m.scale.x=-s;m.rotation.y=s*.5;sp.add(m);A["w"+s]=m}}
+  // wings 30+
+   if(LV>=30){const tx=wingTex(glow);for(const s of[-1,1]){const m=new T.Mesh(new T.PlaneGeometry(1.25,1.25),new T.MeshBasicMaterial({map:tx,transparent:true,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));m.position.set(s*.6,.62,-.3);m.scale.x=-s;m.rotation.y=s*.5;sp.add(m);A["w"+s]=m}}
   // ---- world: level rewards (own generic models) ----
   const W=grp(root,[0,0,0]);const tw2=(cc)=>toon(cc);
   if(LV>=3){mk(new T.CylinderGeometry(.75,.8,.1,40),tw2(0x2a2e3a),W,[0,.05,0]);mk(new T.TorusGeometry(.76,.018,8,48),gl,W,[0,.1,0],null,[Math.PI/2,0,0],0)}
@@ -2064,13 +2087,31 @@ function makeChar(canvas,msgEl){const T=THREE;let r;try{r=new T.WebGLRenderer({c
  canvas.addEventListener("dblclick",cheer);
  return {build,cheer,start(){if(run)return;run=true;last=0;size();raf=requestAnimationFrame(frame)},stop(){run=false;cancelAnimationFrame(raf)},dispose(){this.stop();ro.disconnect();r.dispose()}}}
 const glowNow=()=>getComputedStyle(document.documentElement).getPropertyValue("--glow").trim()||"#4fd1ff";
-async function show3D(on){S.avView=on?"3d":"ph";drawNext();$("tabph").setAttribute("aria-selected",!on);$("tab3d").setAttribute("aria-selected",on);$("c3dbox").hidden=!on;$("ava").hidden=on;$("avbtn").hidden=on;$("chbtn").hidden=!on;
+async function show3D(on){S.avView=on?"3d":"ph";$("status").classList.toggle("m3d",on);drawNext();$("tabph").setAttribute("aria-selected",!on);$("tab3d").setAttribute("aria-selected",on);$("c3dbox").hidden=!on;$("ava").hidden=on;$("avbtn").hidden=on;$("chbtn").hidden=!on;
  if(!on){C3?.stop();return}
- if(!C3){$("c3msg").textContent="Загружаю 3D…";try{await loadThree()}catch(e){$("c3msg").textContent="Не удалось загрузить 3D. Проверь интернет.";return}$("c3msg").textContent="";C3=makeChar($("c3d"),$("c3msg"));if(!C3)return;c3key=""}
+ if(!C3){$("c3msg").textContent="Загружаю 3D…";try{await loadThree()}catch(e){if(S.avAuto){S.avAuto=0;show3D(false);return}$("c3msg").textContent="Не удалось загрузить 3D. Проверь интернет.";return}$("c3msg").textContent="";C3=makeChar($("c3d"),$("c3msg"));if(!C3){if(S.avAuto){S.avAuto=0;show3D(false)}return}c3key=""}
  draw3D();C3.start()}
 function draw3D(){drawNext();if(!C3||S.avView!=="3d")return;const k=JSON.stringify([S.char,stageOf(S.lvl),S.name,glowNow(),S.pet,S.lvl,petTier()]);if(k===c3key)return;c3key=k;C3.build(S.char||CH_DEF,stageOf(S.lvl),S.name,glowNow(),{pet:S.pet,lvl:S.lvl,ptier:petTier()})}
-function drawNext(){const e=$("c3next");if(!e)return;e.hidden=S.avView!=="3d";const got=UNL.filter(u=>S.lvl>=u[0]).map(u=>u[1]),nx=UNL.find(u=>S.lvl<u[0]);e.textContent=(got.length?"Открыто: "+got.join(", ")+". ":"")+(nx?"Следующее: "+nx[1].toLowerCase()+" на "+nx[0]+" ур.":"Всё открыто!")}
-$("tabph").onclick=()=>{show3D(false);save()};$("tab3d").onclick=()=>{show3D(true);save()};
+function evoAll(){return [...BODYU,...UNL].sort((a,b)=>a[0]-b[0])}
+function silSVG(nm){const g="var(--glow)",d="var(--dim)",fig=`<circle cx="22" cy="10" r="5" fill="${d}"/><path d="M14 40 L15.5 22 Q16 17 22 17 Q28 17 28.5 22 L30 40 Z" fill="${d}"/>`;
+ const it={"Светящиеся линии":fig+`<path d="M19 21 L18 39 M25 21 L26 39" stroke="${g}" stroke-width="1.6"/>`,
+  "Плащ":`<path d="M15 18 L8 42 L36 42 L29 18 Z" fill="${g}" opacity=".55"/>`+fig,
+  "Аура":fig+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return `<circle cx="${(22+Math.cos(a)*16).toFixed(1)}" cy="${(25+Math.sin(a)*17).toFixed(1)}" r="1.6" fill="${g}"/>`}).join(""),
+  "Крылья":`<path d="M17 22 Q4 10 2 26 Q9 24 17 30 Z M27 22 Q40 10 42 26 Q35 24 27 30 Z" fill="${g}" opacity=".7"/>`+fig,
+  "Подиум":fig+`<ellipse cx="22" cy="41" rx="15" ry="2.6" fill="none" stroke="${g}" stroke-width="1.6"/>`,
+  "Уличный фонарь":`<path d="M8 42 V10 H14" stroke="${g}" stroke-width="1.8" fill="none"/><circle cx="14" cy="12" r="2.4" fill="${g}"/>`+fig,
+  "Дом":`<path d="M4 42 V24 L22 10 L40 24 V42 Z" fill="none" stroke="${g}" stroke-width="1.8"/><rect x="18" y="31" width="8" height="11" fill="${g}"/>`,
+  "Дерево":`<rect x="20" y="28" width="4" height="14" fill="${d}"/><circle cx="22" cy="20" r="11" fill="${g}" opacity=".7"/>`,
+  "Машина":`<path d="M4 34 L8 26 H30 L36 31 H41 V37 H4 Z" fill="${g}" opacity=".75"/><circle cx="12" cy="38" r="3.4" fill="${d}"/><circle cx="33" cy="38" r="3.4" fill="${d}"/>`,
+  "Мотоцикл":`<circle cx="10" cy="35" r="6" fill="none" stroke="${g}" stroke-width="2"/><circle cx="34" cy="35" r="6" fill="none" stroke="${g}" stroke-width="2"/><path d="M10 35 L19 25 H28 L34 35 M17 25 H24" stroke="${g}" stroke-width="2" fill="none"/>`,
+  "Особняк":`<path d="M2 42 V22 L22 8 L42 22 V42 Z" fill="none" stroke="${g}" stroke-width="1.8"/><path d="M10 26 V40 M17 26 V40 M27 26 V40 M34 26 V40" stroke="${g}" stroke-width="1.6"/>`,
+  "Спорткар":`<path d="M2 36 L10 29 Q22 24 32 29 L42 33 V38 H2 Z" fill="${g}" opacity=".8"/><circle cx="11" cy="38" r="3.4" fill="${d}"/><circle cx="33" cy="38" r="3.4" fill="${d}"/>`}[nm]||fig;
+ return `<svg class="evsil" viewBox="0 0 44 44" width="34" height="34" aria-hidden="true">${it}</svg>`}
+function drawNext(){const e=$("c3next");if(!e)return;e.hidden=S.avView!=="3d";const nx=evoAll().find(u=>S.lvl<u[0]);
+ e.innerHTML=nx?`${silSVG(nx[1])}<span>Следующее: ${esc(nx[1].toLowerCase())} на ${nx[0]} уровне</span>`:"<span>Всё открыто!</span>"}
+$("tabph").onclick=()=>{S.avPick=1;show3D(false);save()};$("tab3d").onclick=()=>{S.avPick=1;show3D(true);save()};
+const isPhone=()=>matchMedia("(max-width:560px)").matches;
+$("c3dbox").addEventListener("click",()=>{if(isPhone()&&!$("status").classList.contains("big"))$("status").classList.add("big")});
 function chOptions(){const c=chEdit,sw=(key,list)=>`<div class="sw" role="radiogroup">${list.map(v=>`<button role="radio" data-k="${key}" data-v="${v}" style="background:${v}" aria-checked="${c[key]===v}" aria-label="${v}"></button>`).join("")}<input type="color" data-k="${key}" value="${c[key]}" aria-label="Свой цвет"></div>`,
   seg=(key,list)=>`<div class="seg" role="radiogroup">${list.map(([v,n])=>`<button role="radio" data-k="${key}" data-v="${v}" aria-checked="${c[key]===v}">${n}</button>`).join("")}</div>`;
  const stx=c.outfit&&c.outfit!=="suit",LB=OUT_LBL[c.outfit]||OUT_LBL.street;
@@ -2087,6 +2128,13 @@ function chOptions(){const c=chEdit,sw=(key,list)=>`<div class="sw" role="radiog
 async function openChar(){chEdit={...CH_DEF,...(S.char||{})};$("chm").classList.add("on");chOptions();
  try{await loadThree()}catch(e){$("c3mmsg").textContent="Не удалось загрузить 3D. Проверь интернет.";return}
  if(!C3M)C3M=makeChar($("c3dm"),$("c3mmsg"));if(C3M){C3M.build(chEdit,stageOf(S.lvl),S.name,glowNow(),{pet:S.pet,lvl:S.lvl});C3M.start()}}
+async function evoShow(){const L=evoPend;evoPend=null;if(!L||!L.length||document.getElementById("evodlg"))return;
+ const d=document.createElement("div");d.id="evodlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Персонаж изменился");
+ d.style.cssText="position:fixed;inset:0;display:grid;place-items:center;background:#000c;z-index:13;padding:16px;overflow:auto";
+ d.innerHTML=`<div class="win" style="max-width:420px;width:100%;text-align:center"><div class="sysl" style="color:var(--glow);font-size:13px;margin-bottom:6px">[СИСТЕМА]</div><h3 style="margin:0 0 8px;font-size:22px">Персонаж изменился!</h3><p style="margin:0 0 12px">Появилось: ${esc(L.join(", ").toLowerCase())}.</p><div class="c3d" style="max-width:240px;margin:0 auto 14px"><canvas id="c3e" aria-label="Твой персонаж"></canvas><p class="c3msg" id="c3emsg"></p></div><button class="btn1" id="evook">Круто</button></div>`;
+ document.body.append(d);const close=()=>{C3E?.dispose?.();C3E=null;d.remove()};d.querySelector("#evook").onclick=close;d.addEventListener("keydown",e=>{if(e.key==="Escape")close()});d.querySelector("#evook").focus();
+ try{await loadThree()}catch(e){d.querySelector(".c3d").remove();return}if(!document.body.contains(d))return;
+ C3E=makeChar(d.querySelector("#c3e"),d.querySelector("#c3emsg"));if(C3E){C3E.build(S.char||CH_DEF,stageOf(S.lvl),S.name,glowNow(),{pet:S.pet,lvl:S.lvl,ptier:petTier()});C3E.start();setTimeout(()=>C3E?.cheer?.(),600)}}
 function closeChar(){$("chm").classList.remove("on");C3M?.stop()}
 $("chbtn").onclick=openChar;$("chcancel").onclick=closeChar;
 $("chsave").onclick=()=>{S.char={...chEdit};log("Персонаж обновлён");closeChar();commit();draw3D()};
@@ -2409,7 +2457,7 @@ async function loadProfile(pid,isNew){clearTimeout(t);PID=pid;try{localStorage.s
  if(ref&&!isNew){try{const s=await ref.get();if(s.exists)S=merge(s.data());if(s.exists||!s.metadata?.fromCache)dbReady=true}catch(e){}}else if(ref)dbReady=true;
  if(PID!==pid)return;petKey="";themeNow="";undoSnap=null;$("undo").disabled=true;rollover();backfill();buildDiag();
  $("sync").textContent=dbReady?"Прогресс сохраняется в твоём аккаунте и виден на любом устройстве.":"Прогресс сохраняется только в этом браузере.";
- save();render();show3D(S.avView==="3d")}
+ save();render();if(!S.avPick&&isPhone()&&S.avView!=="3d"){S.avAuto=1;show3D(true)}else show3D(S.avView==="3d")}
 function rhythmAskBox(){if(document.getElementById("rhdlg"))return;const A=JSON.parse(JSON.stringify(S.mentorAnswers||{})),ar=A.areas||[];
  const qs=ar.flatMap(a=>(MQ_FU[a]||[]).filter(q=>/_time$/.test(q.id)&&(!q.cond||q.cond(A))));
  const d=document.createElement("div");d.id="rhdlg";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Уточни расписание");
@@ -2426,12 +2474,12 @@ function rhythmAskBox(){if(document.getElementById("rhdlg"))return;const A=JSON.
  d.querySelector("#rhyes").onclick=()=>{if(!A.wake||!A.sleep){d.querySelector("#rherr").textContent="Выбери время подъёма и отбоя.";return}snap();S.mentorAnswers=A;retime();log("Расписание подстроено под твой режим: "+A.rhythm,"g");toast("Расписание обновлено");close();commit()}}
 function rhythmNudge(){if(!S.mentorAnswers||S.mentorAnswers.wake||S.rhythmAsked)return;if(document.querySelector("#mentor.on,#petm.on,#lvup.on,#bkdlg,#zdlg,.ask.on"))return;S.rhythmAsked=true;save();rhythmAskBox()}
 function afterLoad(){setTimeout(()=>{try{nameNudge()}catch(e){}},2000);setTimeout(()=>{try{rhythmNudge()}catch(e){}},3500);setTimeout(()=>{try{sportNudge()}catch(e){}},5000);setTimeout(()=>{try{zNudge()}catch(e){}},2500);if(S.trial&&S.trial.stage!=="planned"){if(S.trial.stage==="assigned")S.trial.stage="review";setTimeout(trialReview,600);return}if(!S.plan&&!S.mentorSkip)openMentor(!S.registered);else if(!S.pet&&!S.petSkip)openPet()}
-async function switchTo(pid){closePl();if(ref&&dbReady){try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){}}await loadProfile(pid,false);afterLoad();toast("Играет: "+S.name)}
-async function newPlayer(){closePl();if(ref&&dbReady){try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){}}
+async function switchTo(pid){closePl();if(ref&&dbReady){try{await ref.set((({gym,...o})=>JSON.parse(JSON.stringify(o)))(S))}catch(e){}}await loadProfile(pid,false);afterLoad();toast("Играет: "+S.name)}
+async function newPlayer(){closePl();if(ref&&dbReady){try{await ref.set((({gym,...o})=>JSON.parse(JSON.stringify(o)))(S))}catch(e){}}
  const pid=uid();PL.list.push({pid,name:"Новый игрок",lvl:1});savePlayers();await loadProfile(pid,true);S.name="Новый игрок";save();render();openMentor(true)}
-async function resetMain(){if(PID!=="main"){if(ref&&dbReady){try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){}}await loadProfile("main",false)}
+async function resetMain(){if(PID!=="main"){if(ref&&dbReady){try{await ref.set((({gym,...o})=>JSON.parse(JSON.stringify(o)))(S))}catch(e){}}await loadProfile("main",false)}
  const th=S.theme;S=fresh();S.theme=th;S.name="Игрок";save();buildDiag();render();closePl();log("Основной профиль сброшен","b");openMentor(true)}
-async function delPlayer(pid){if(pid==="main")return;if(pid===PID){if(ref&&dbReady){try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){}}await loadProfile("main",false)}const nm=(PL.list.find(x=>x.pid===pid)||{}).name;PL.list=PL.list.filter(x=>x.pid!==pid);PL.gone=[...new Set([...(PL.gone||[]),pid])];savePlayers();clearTimeout(plT);if(DB&&UID){try{await DB.doc("data/users/"+UID+"/players").set(JSON.parse(JSON.stringify(PL)))}catch(e){}}log("Игрок «"+(nm||"без имени")+"» удалён","b");
+async function delPlayer(pid){if(pid==="main")return;if(pid===PID){if(ref&&dbReady){try{await ref.set((({gym,...o})=>JSON.parse(JSON.stringify(o)))(S))}catch(e){}}await loadProfile("main",false)}const nm=(PL.list.find(x=>x.pid===pid)||{}).name;PL.list=PL.list.filter(x=>x.pid!==pid);PL.gone=[...new Set([...(PL.gone||[]),pid])];savePlayers();clearTimeout(plT);if(DB&&UID){try{await DB.doc("data/users/"+UID+"/players").set(JSON.parse(JSON.stringify(PL)))}catch(e){}}log("Игрок «"+(nm||"без имени")+"» удалён","b");
  try{localStorage.removeItem(lsKey(pid))}catch(e){}if(DB&&UID){try{await DB.doc(docPath(pid)).delete()}catch(e){}}openPl()}
 function openPl(first=false){const L=PL.list;$("plbox").innerHTML=`<h3>${first?"Кто играет?":"Игроки на этом устройстве"}</h3><p class="dim" style="margin:-4px 0 12px">${first?"Выбери себя, чтобы открыть свой прогресс.":"У каждого свой уровень, план, питомец и таблица."}</p>
  <div class="pls">${L.map(x=>`<div class="pli${x.pid===PID?" cur":""}"><button data-pl="${esc(x.pid)}" class="plb"><span class="plav">${esc((x.name||"?").trim().charAt(0).toUpperCase()||"?")}</span><span><b>${esc(x.name||"Игрок")}</b><small>уровень ${x.lvl||1}${x.pid===PID?" · сейчас":""}</small></span></button>${x.pid!=="main"?`<button class="pldel" data-pldel="${esc(x.pid)}" aria-label="Удалить игрока ${esc(x.name)}">Удалить</button>`:PL.list.length>1?`<button class="pldel" data-plreset="main" aria-label="Сбросить профиль ${esc(x.name)}">Сбросить</button>`:""}</div>`).join("")}</div>
